@@ -232,6 +232,9 @@ figcaption { font-size: .88rem; color: var(--muted); }
 figcaption b { color: var(--ink); font-weight: 600; }
 .hero .wrap.has-photo { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); align-items: center; gap: 24px 56px; }
 .hero-text { display: grid; gap: 18px; min-width: 0; }
+.teach-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 24px 56px; align-items: center; }
+.teach-photo img { aspect-ratio: 1000 / 845; box-shadow: 0 24px 48px -28px rgba(10, 30, 30, .55); }
+@media (max-width: 760px) { .teach-hero { grid-template-columns: minmax(0, 1fr); } .teach-photo { max-width: 420px; } }
 .hero-photo img { aspect-ratio: 4 / 5; box-shadow: 0 24px 48px -28px rgba(10, 30, 30, .55); }
 .photo-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; margin-block: 8px 32px; }
 .photo-row img { aspect-ratio: 4 / 3; height: 100%; }
@@ -768,7 +771,8 @@ footer.site a { color: var(--muted); }
 <!-- ================= TEACHING ================= -->
 <div id="teaching" data-view hidden>
   <section class="block">
-    <div class="wrap" style="display:grid; gap:18px">
+    <div class="wrap teach-hero">
+      <div style="display:grid; gap:18px; min-width:0">
       <span class="label">Over a decade of teaching</span>
       <h1>Teaching and education</h1>
       <p class="lead muted">Adjunct Professor at the University of the Philippines Los Baños (UPLB), with a background in secondary teaching, education research, one-to-one tutoring and public science engagement.</p>
@@ -776,6 +780,11 @@ footer.site a { color: var(--muted); }
         <a class="btn primary" href="mailto:jjab2@cantab.ac.uk?subject=Tutoring%20enquiry">Ask about tutoring</a>
         <a class="btn ghost" href="#tutoring">Subjects I tutor</a>
       </div>
+      </div>
+      <figure class="teach-photo">
+        <img decoding="async" src="img/uplb-mini-lecture.webp" alt="Jordi taking a selfie at the front of a classroom of engineering undergraduates at UPLB" width="1000" height="845" loading="lazy">
+        <figcaption><b>First university mini lecture:</b> Engineering undergraduates at UPLB.</figcaption>
+      </figure>
     </div>
   </section>
 
