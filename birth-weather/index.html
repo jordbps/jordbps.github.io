@@ -28,6 +28,7 @@ button:disabled{opacity:.6;cursor:wait}
 #acts>*{margin-top:10px}
 #msg{min-height:26px;margin:12px 0 0;font-weight:600}
 figure{margin:0}canvas{display:block;width:100%;height:auto;border-radius:18px}
+#stage{position:relative}#play{position:absolute;right:12px;bottom:calc(16.3% + 12px);width:auto;min-height:44px;padding:4px 14px;font-size:15px;background:#17301ccc;color:#fff;border-color:#fff8}
 figcaption{font-size:15px;margin:10px 0}
 footer{background:var(--field);color:#fff;padding:26px 18px}footer div{max-width:1044px;margin:auto;font-size:15px}footer p{max-width:80ch;margin:0 0 8px}footer a{color:#fff}
 @media(max-width:720px){main{grid-template-columns:minmax(0,1fr)}}
@@ -35,7 +36,7 @@ footer{background:var(--field);color:#fff;padding:26px 18px}footer div{max-width
 <main>
 <section>
 <h1>What was the weather when you were born?</h1>
-<p>Pick your hometown in the Philippines and your birthday. You'll get a card to share, with news from the rice fields that month.</p>
+<p>Pick your hometown in the Philippines and your birthday. You'll get a moving card to share, with news from the rice fields that month.</p>
 <form id="form" autocomplete="off">
 <label for="town">Town or city of birth</label>
 <div id="combo"><input id="town" placeholder="Start typing, e.g. Los Baños" required role="combobox" aria-expanded="false" aria-controls="places" aria-autocomplete="list" autocomplete="off" autocorrect="off" spellcheck="false"><ul id="places" role="listbox" aria-label="Towns" hidden></ul></div>
@@ -50,11 +51,12 @@ footer{background:var(--field);color:#fff;padding:26px 18px}footer div{max-width
 </form>
 </section>
 <figure>
-<canvas id="card" width="1080" height="1350" role="img"></canvas>
+<div id="stage"><canvas id="card" width="1080" height="1350" role="img"></canvas><button id="play">Pause</button></div>
 <figcaption id="cap">This is an example card, not real weather.</figcaption>
 <div id="acts" hidden>
 <button id="share" hidden>Share to Instagram or Facebook</button>
 <div class="two" id="apps"><a id="ig" href="https://www.instagram.com/" target="_blank" rel="noopener">Save and open Instagram</a><a id="fb" href="https://www.facebook.com/" target="_blank" rel="noopener">Save and open Facebook</a></div>
+<div class="two"><button id="video">Save video</button><button id="gif">Save GIF</button></div>
 <div class="two"><button id="save">Save picture</button><button id="copy">Copy caption</button></div>
 </div>
 </figure>
@@ -63,20 +65,21 @@ footer{background:var(--field);color:#fff;padding:26px 18px}footer div{max-width
 <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), from ERA5 and ERA5-Land. These are modelled estimates for an area about 11 to 25 km wide, so a short local downpour may be missed.</p>
 <p>Rice seasons are typical for the Philippines and vary by region. Town list from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). Your birthday isn't stored. Your town and birth date are sent to Open-Meteo to look up the weather.</p>
 </div></footer>
+<script src="scene.js?v=2"></script>
 <script>
 {
-const $=i=>document.getElementById(i),cv=$('card'),c=cv.getContext('2d'),W=1080,H=1350;
+const $=i=>document.getElementById(i),cv=$("card");
 let place=null,timer,seq=0,caption='';
 const pad=n=>String(n).padStart(2,'0');
 const lim=new Date(Date.now()-6*864e5);
 $('date').max=`${lim.getFullYear()}-${pad(lim.getMonth()+1)}-${pad(lim.getDate())}`;
 
 // ---------- words ----------
-const RICE=[
+const RICE=[ // what the fields look like, and what to say, January to December
  ['plant','The dry-season rice was going into the paddies.'],['grow','The dry-season rice was green and growing.'],['grow','The dry-season rice was green and growing.'],
  ['gold','Farmers were bringing in the dry-season harvest.'],['gold','The last of the dry-season rice was coming in.'],
  ['plant','It was peak planting time for the wet-season rice.'],['plant','It was peak planting time for the wet-season rice.'],
- ['grow','The wet-season rice was green and growing.'],['grow','The wet-season rice was filling out.'],['gold','Farmers were bringing in the wet-season harvest.'],
+ ['grow','The wet-season rice was green and growing.'],['fill','The wet-season rice was filling out.'],['gold','Farmers were bringing in the wet-season harvest.'],
  ['plant','Planting was under way for the dry-season rice.'],['plant','The dry-season rice was going into the paddies.']];
 const ago=(y,b,name)=>y===b?`${name} came out the year I was born.`:`${name} was ${y-b} year${y-b>1?'s':''} old.`;
 function era(d){const y=+d.slice(0,4);
@@ -93,49 +96,17 @@ function describe(x){ // x: rain mm, hours, cloud %, temp
  return [sky,{storm:'very rainy',rain:'rainy',drizzle:'drizzly',cloudy:'cloudy',partly:'partly cloudy',clear:'clear'}[sky]];}
 const partName=h=>h<5?'night':h<12?'morning':h<18?'afternoon':'evening';
 
-// ---------- picture ----------
-function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647}
-function wrap(t,x,y,w,lh){let l='';for(const word of t.split(' ')){const n=l?l+' '+word:word;if(l&&c.measureText(n).width>w){c.fillText(l,x,y);y+=lh;l=word}else l=n}c.fillText(l,x,y);return y+lh}
-function cloud(x,y,s,col){c.fillStyle=col;c.beginPath();for(const [a,b,r] of [[-90,10,50],[-35,-25,68],[40,-15,60],[95,14,44]]){c.moveTo(x+a*s+r*s,y+b*s);c.arc(x+a*s,y+b*s,r*s,0,7)}c.fill();c.beginPath();c.roundRect(x-138*s,y+5*s,276*s,54*s,27*s);c.fill()}
-function draw(o){
- const R=rnd(o.seed||77),wet=['storm','rain','drizzle'].includes(o.sky),grey=wet||o.sky==='cloudy';
- const ph=o.hour<5||o.hour>=19?'night':o.hour<7?'dawn':o.hour>=17?'dusk':'day';
- const S={night:['#0c1b45','#2c4a83'],dawn:['#3f6db5','#ffb38a'],dusk:['#6a3f8f','#ff9a5a'],day:['#1583d6','#9be0f7']};
- const G={night:['#0d1730','#34466a'],dawn:['#4c607d','#b9a6a4'],dusk:['#4a4668','#a98a8c'],day:['#4b6f8c','#b5cbd6']};
- const [a,b]=(grey?G:S)[ph],g=c.createLinearGradient(0,0,0,850);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,W,H);
- if(ph==='night'&&!grey){c.fillStyle='#fff';for(let i=0;i<110;i++){c.globalAlpha=.3+R()*.7;c.beginPath();c.arc(R()*W,R()*760,1+R()*2.6,0,7);c.fill()}c.globalAlpha=1}
- if(!grey){const y=ph==='day'?560:ph==='night'?560:725;c.fillStyle=ph==='night'?'#f6f0d0':'#ffe066';c.globalAlpha=.22;c.beginPath();c.arc(850,y,125,0,7);c.fill();c.globalAlpha=1;c.beginPath();c.arc(850,y,86,0,7);c.fill()}
- const dark=ph==='night',cc=dark?'#5a6b92':grey?'#dbe5ea':'#ffffff',n=o.sky==='clear'?0:o.sky==='partly'?2:5;
- for(let i=0;i<n;i++)cloud([720,250,960,470,90][i],[640,680,560,610,590][i],[1,.8,1.05,1.1,.9][i],cc);
- // mountains, far to near
- const hill=(base,amp,f,p,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=12)c.lineTo(x,base-Math.sin(x/f+p)*amp-Math.sin(x/f*2.3+p)*amp*.35);c.lineTo(W,H);c.fill()};
- hill(800,58,190,.6,dark?'#21365f':'#6f9fb0');hill(850,42,150,2.4,dark?'#17304a':'#3f7f77');
- // rice terraces
- const F={plant:['#8cc7c4','#70b3b0','#569c93','#3f857b'],grow:['#6fbf4a','#4fa83f','#379138','#237a30'],gold:['#f4c945','#e6b02f','#d4991f','#bd8216']}[o.stage];
- [905,955,1010,1070].forEach((y,i)=>{hill(y,20,170+i*40,i*1.7,F[i]);
-  c.strokeStyle=o.stage==='gold'?'#7d5a10':'#155a2a';c.lineWidth=3;
-  for(let x=14+i*9;x<W;x+=34){const f=170+i*40,p=i*1.7,yy=y-Math.sin(x/f+p)*20-Math.sin(x/f*2.3+p)*7+24;
-   const h=o.stage==='plant'?13:24;c.beginPath();c.moveTo(x,yy);c.quadraticCurveTo(x-3,yy-h*.6,x-9,yy-h);c.moveTo(x,yy);c.lineTo(x,yy-h*1.2);c.moveTo(x,yy);c.quadraticCurveTo(x+3,yy-h*.6,x+9,yy-h);c.stroke()}});
- // bahay kubo
- c.fillStyle='#5b3a1e';for(const x of [168,216,264])c.fillRect(x,880,9,62);c.fillStyle='#c48a4a';c.fillRect(158,812,126,74);c.fillStyle='#a06c35';c.fillRect(236,812,48,74);
- c.fillStyle=dark?'#ffd76a':'#4a2e17';c.fillRect(180,832,34,32);c.fillStyle='#8a5a2b';c.beginPath();c.moveTo(126,822);c.lineTo(188,738);c.lineTo(254,738);c.lineTo(316,822);c.fill();c.fillStyle='#6d431d';c.beginPath();c.moveTo(254,738);c.lineTo(316,822);c.lineTo(240,822);c.fill();
- if(dark){c.fillStyle='rgba(8,18,48,.28)';c.fillRect(0,880,W,H)}
- if(wet){c.strokeStyle='rgba(235,245,255,.6)';c.lineWidth=o.sky==='storm'?5:3;c.beginPath();for(let i=0;i<({storm:260,rain:150,drizzle:60})[o.sky];i++){const x=R()*1200,y=520+R()*560,l=o.sky==='drizzle'?16:36;c.moveTo(x,y);c.lineTo(x-l*.35,y+l)}c.stroke()}
- // words
- c.fillStyle='#fff';c.textBaseline='alphabetic';c.font='700 38px Figtree,sans-serif';
- wrap(o.when,60,92,960,46);
- let size=92;const lines=t=>{let k=1,l='';for(const w of t.split(' ')){const m=l?l+' '+w:w;if(l&&c.measureText(m).width>960){k++;l=w}else l=m}return k};
- do{size-=4;c.font=`400 ${size}px "Lilita One",Figtree,sans-serif`}while(size>52&&lines(o.title)>3);
- const y=wrap(o.title,60,125+size,960,size*1.04);
- c.font='700 40px Figtree,sans-serif';wrap(o.facts,60,Math.min(y+8,500),960,48);
- c.fillStyle='#17301c';c.fillRect(0,1130,W,220);c.fillStyle='#ffd23f';c.font='700 36px Figtree,sans-serif';
- const y2=wrap(o.rice,60,1188,960,44);c.fillStyle='#fff';c.font='600 32px Figtree,sans-serif';wrap(o.era,60,y2+4,960,40);
- c.font='400 23px Figtree,sans-serif';c.fillText('Weather estimate: Open-Meteo.com, ERA5',60,1330);
- cv.setAttribute('aria-label',[o.when,o.title,o.facts,o.rice,o.era].join('. '));
-}
+// ---------- picture (drawn by scene.js) ----------
+Scene.init(cv);
 const example={seed:5,sky:'partly',hour:6,stage:'plant',when:'Example · 12 June, 6 am',title:'I was born on a partly cloudy morning in Los Baños',facts:'25°C at that hour',rice:RICE[5][1],era:"IRRI's famous IR64 rice came out the year I was born."};
-let current=example;draw(current);
-Promise.all(['400 60px "Lilita One"','700 40px Figtree','600 32px Figtree','400 23px Figtree'].map(f=>document.fonts.load(f))).then(()=>draw(current)).catch(()=>{});
+let current=example,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,clock=Scene.STILL,last=0,seen=true,busy=false;
+function draw(o){current=o;Scene.set(o);clock=playing?0:Scene.STILL;Scene.render(clock);cv.setAttribute('aria-label',Scene.label())}
+function tick(now){requestAnimationFrame(tick);if(busy||!playing||!seen||now-last<30){if(!playing)last=now;return}clock=(clock+Math.min(.1,(now-last)/1000))%Scene.T;last=now;Scene.render(clock)}
+function setPlay(p){playing=p;$('play').textContent=p?'Pause':'Play';$('play').setAttribute('aria-label',(p?'Pause':'Play')+' the animation')}
+draw(example);setPlay(playing);requestAnimationFrame(tick);
+new IntersectionObserver(e=>{seen=e[0].isIntersecting}).observe(cv);
+$('play').onclick=()=>setPlay(!playing);
+Promise.all(['400 60px "Lilita One"','700 40px Figtree','600 32px Figtree','400 23px Figtree'].map(f=>document.fonts.load(f))).then(()=>{Scene.retext();Scene.render(clock)}).catch(()=>{});
 
 // ---------- town search ----------
 async function get(u){const r=await fetch(u);const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.reason||'HTTP '+r.status);return j}
@@ -194,18 +165,37 @@ $('form').onsubmit=async e=>{e.preventDefault();clearTimeout(timer);
   if(innerWidth<=720)cv.scrollIntoView({block:'start'});
  }catch(err){$('msg').textContent=err.message==='no data'?'There is no weather record for that date. Try another.':err instanceof TypeError?(self!==top||location.protocol!=='https:'?"This preview can't reach the weather service. Open the page in Chrome, Edge or Safari instead.":"Couldn't reach the weather service. Check your internet, or turn off any ad blocker for this page."):'The weather service answered with an error: '+err.message+'. Try again in a minute.'}
  $('go').disabled=false};
-// The picture is made in advance: phones only open the share menu straight after a tap.
-let pic=null;
-const phone=matchMedia('(pointer:coarse)').matches;
-function ready(){pic=null;$('share').disabled=true;cv.toBlob(b=>{pic=new File([b],'my-birth-weather.png',{type:'image/png'});
- let ok=false;try{ok=phone&&!!navigator.canShare?.({files:[pic]})}catch{}
- $('share').disabled=false;$('share').hidden=!ok;$('apps').hidden=ok;
- $('cap').textContent+=ok?' Tap Share, then pick Instagram or Facebook. The caption gets copied too, ready to paste.':' The Instagram and Facebook buttons save the picture and copy the caption, then open the site.'},'image/png')}
+// The picture and video are made in advance: phones only open the share menu straight after a tap.
+let pic=null,vid=null,job=0;
+const phone=matchMedia('(pointer:coarse)').matches,wait=ms=>new Promise(r=>setTimeout(r,ms));
+const VT=self.MediaRecorder&&cv.captureStream?['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1.42E01F','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t)):null;
+function still(){const t=clock;Scene.render(Scene.STILL);return new Promise(r=>cv.toBlob(b=>r(new File([b],'my-birth-weather.png',{type:'image/png'})),'image/png')).finally(()=>Scene.render(t))}
+async function record(my){ // plays the loop once while the browser films it
+ const parts=[],st=cv.captureStream(30),rec=new MediaRecorder(st,{mimeType:VT,videoBitsPerSecond:7e6});
+ rec.ondataavailable=e=>e.data.size&&parts.push(e.data);const done=new Promise((r,x)=>{rec.onstop=r;rec.onerror=x});
+ busy=true;try{Scene.render(0);rec.start();const t0=performance.now();
+  await new Promise(r=>{const f=()=>{const t=(performance.now()-t0)/1000;if(t>=Scene.T||my!==job)return r();Scene.render(t);requestAnimationFrame(f)};f()});rec.stop();await done}
+ finally{busy=false;clock=0;st.getTracks().forEach(t=>t.stop())}
+ return new File(parts,'my-birth-weather.mp4',{type:'video/mp4'})}
+const canShare=f=>{try{return phone&&!!f&&!!navigator.canShare?.({files:[f]})}catch{return false}};
+const best=()=>vid||pic;
+async function ready(){const my=++job,where=$('cap').textContent;pic=vid=null;$('acts').inert=true;$('acts').style.opacity=.5;$('video').hidden=!VT;$('video').parentNode.style.gridTemplateColumns=VT?'':'minmax(0,1fr)';
+ pic=await still();if(my!==job)return;
+ if(VT){$('cap').textContent=where+' Making your video, about 7 seconds. Keep this page open.';try{const v=await record(my);if(my!==job)return;if(v.size>2e4)vid=v}catch{}if(my!==job)return}
+ if(!vid){$('video').hidden=true;$('video').parentNode.style.gridTemplateColumns='minmax(0,1fr)'}
+ const ok=canShare(best()),what=vid?'video':'picture';$('share').hidden=!ok;$('apps').hidden=ok;$('acts').inert=false;$('acts').style.opacity='';
+ $('cap').textContent=where+(ok?` Tap Share, then pick Instagram or Facebook. The caption gets copied too, ready to paste.`:` The Instagram and Facebook buttons save the ${what} and copy the caption, then open the site.`)}
 const copyCap=()=>navigator.clipboard?.writeText(caption).catch(()=>{});
-function save(){if(!pic)return;const a=document.createElement('a');a.href=URL.createObjectURL(pic);a.download=pic.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
-$('share').onclick=()=>{if(!pic)return;copyCap();navigator.share({files:[pic]}).catch(e=>{if(e.name!=='AbortError'){$('share').hidden=true;$('apps').hidden=false;$('cap').textContent="Your phone's share menu didn't open. Use the buttons here instead."}})};
-$('ig').onclick=$('fb').onclick=()=>{copyCap();save()};
-$('save').onclick=save;
+function save(f){if(!f)return;const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
+$('share').onclick=()=>{if(!best())return;copyCap();navigator.share({files:[best()]}).catch(e=>{if(e.name!=='AbortError'){$('share').hidden=true;$('apps').hidden=false;$('cap').textContent="Your phone's share menu didn't open. Use the buttons here instead."}})};
+$('ig').onclick=$('fb').onclick=()=>{copyCap();save(best())};
+$('save').onclick=()=>save(pic);$('video').onclick=()=>save(vid);
+$('gif').onclick=async()=>{const b=$('gif'),my=job;b.disabled=true;busy=true;
+ try{const {GIFEncoder,quantize,applyPalette}=await import('./gifenc.esm.js'),w=432,h=540,n=70,s=document.createElement('canvas');s.width=w;s.height=h;const x=s.getContext('2d',{willReadFrequently:true}),e=GIFEncoder();x.imageSmoothingQuality='high';
+  for(let i=0;i<n;i++){if(my!==job)return;Scene.render(i/n*Scene.T);x.drawImage(cv,0,0,w,h);const d=x.getImageData(0,0,w,h).data,p=quantize(d,128,{format:'rgb444'});e.writeFrame(applyPalette(d,p,'rgb444'),w,h,{palette:p,delay:100});if(i%4===0){b.textContent=`Making GIF, ${Math.round(i/n*100)}%`;await wait(0)}}
+  e.finish();save(new File([e.bytes()],'my-birth-weather.gif',{type:'image/gif'}))}
+ catch{$('cap').textContent="Couldn't make the GIF on this device. Try the video or the picture."}
+ finally{busy=false;b.disabled=false;b.textContent='Save GIF'}};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(caption);$('cap').textContent='Caption copied.'}catch{$('cap').textContent=caption}};
 }
 </script></body></html>
