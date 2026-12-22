@@ -116,9 +116,19 @@ function text(){let g;[words,g]=mk(W,H);
  g.fillStyle='#fff';g.shadowColor='rgba(8,25,50,.55)';g.shadowBlur=14;g.font='700 38px Figtree,sans-serif';wrap(o.when,60,92,960,46);
  let size=92;do{size-=4;g.font=`400 ${size}px "Lilita One",Figtree,sans-serif`}while(size>52&&lines(o.title)>3);
  const y=wrap(o.title,60,125+size,960,size*1.04);g.font='700 40px Figtree,sans-serif';wrap(o.facts,60,Math.min(y+8,500),960,48);
- g.shadowBlur=0;g.shadowColor='transparent';g.fillStyle='#17301c';g.fillRect(0,FLOOR,W,H-FLOOR);g.fillStyle='#ffd23f';g.font='700 36px Figtree,sans-serif';
- let y2=wrap(o.rice,60,o.harvest?1102:1125,960,44)+3;g.fillStyle='#fff';g.font='600 32px Figtree,sans-serif';if(o.harvest)y2=wrap(o.harvest,60,y2,960,40)+3;wrap(o.era,60,y2,960,40);
- g.font='400 23px Figtree,sans-serif';g.fillText(o.harvest?'Weather estimate: Open-Meteo.com, ERA5. Harvest: Philippine Statistics Authority':'Weather estimate: Open-Meteo.com, ERA5',60,1330)}
+ g.shadowBlur=0;g.shadowColor='transparent';g.fillStyle='#17301c';g.fillRect(0,FLOOR,W,H-FLOOR);const fit=(t,x,y,w,px,face)=>{do g.font=face.replace('#',px--);while(g.measureText(t).width>w&&px>18);g.fillText(t,x,y)};
+ g.fillStyle='#ffd23f';fit(o.rice,60,1106,960,38,'700 #px Figtree,sans-serif');
+ if(o.harvest)chart(g,o.harvest,fit);else{g.fillStyle='#fff';g.font='600 36px Figtree,sans-serif';wrap(o.era,60,1172,960,46)}
+ g.fillStyle='#b9cdbb';g.font='400 22px Figtree,sans-serif';g.fillText('Sources: Open-Meteo'+(o.harvest?', PSA':'')+(o.calendar?', IRRI RiceAtlas':''),60,1332)}
+// Harvest chart: one bar per year, the birth year in yellow, a dashed line at the average of the others
+function chart(g,h,fit){const n=Math.abs(h.pc),x0=476,x1=918,base=1272,top=1168,max=Math.max(h.avg,...h.bars.map(b=>b[1]||0)),Y=v=>base-(base-top)*v/max,step=(x1-x0)/h.bars.length;
+ g.fillStyle='#fff';fit(n<3?'Average':`${n}% ${h.pc>0?'above':'below'}`,60,1192,380,72,'400 #px "Lilita One",Figtree,sans-serif');
+ fit(n<3?'rice harvest':'average rice harvest',60,1234,380,34,'600 #px Figtree,sans-serif');g.fillStyle='#b9cdbb';fit(`${h.place}, ${h.when}`,60,1274,380,28,'400 #px Figtree,sans-serif');
+ h.bars.forEach(([y,v],i)=>{const x=x0+i*step,me=y===h.year;if(v!=null){g.fillStyle=me?'#ffd23f':'#5f8f68';g.beginPath();g.roundRect(x+4,Y(v),step-8,base-Y(v),[5,5,0,0]);g.fill()}
+  if(me||i===0||i===h.bars.length-1){g.textAlign='center';g.fillStyle=me?'#ffd23f':'#b9cdbb';g.font=(me?'700':'400')+' 24px Figtree,sans-serif';g.fillText(y,x+step/2,base+28)}
+  if(me){g.font='700 28px Figtree,sans-serif';g.fillText(v.toFixed(1),x+step/2,Math.min(Y(v),Y(h.avg))-10)}});
+ g.textAlign='left';g.strokeStyle='#fff';g.lineWidth=3;g.setLineDash([9,7]);g.beginPath();g.moveTo(x0,Y(h.avg));g.lineTo(x1+4,Y(h.avg));g.stroke();g.setLineDash([]);
+ g.fillStyle='#fff';g.font='600 24px Figtree,sans-serif';g.fillText('average',x1+12,Y(h.avg)+1);g.font='700 28px Figtree,sans-serif';g.fillText(h.avg.toFixed(1),x1+12,Y(h.avg)+30);g.font='400 20px Figtree,sans-serif';g.fillText('t/ha',x1+56,Y(h.avg)+30)}
 
 // ---------- stork and baby ----------
 function face(g,x,y,s,happy){g.fillStyle='#d99f6c';g.beginPath();g.arc(x,y,s,0,TAU);g.fill();g.fillStyle='#2b1b12';g.beginPath();g.arc(x,y-s*.12,s*.98,Math.PI*1.12,Math.PI*1.88);g.quadraticCurveTo(x,y-s*.45,x-s*.9,y-s*.45);g.fill();
@@ -177,4 +187,4 @@ function render(t,g=ctx){const night=phase==='night';t=((t%T)+T)%T;const u=t/T;g
   stork(g,x,y,f,t<2.95,tilt)}
  if(drops.length){const len=o.sky==='drizzle'?17:o.sky==='storm'?52:36,slant=o.sky==='storm'?.34:.16;g.strokeStyle=night?'rgba(190,210,245,.45)':'rgba(240,248,255,.6)';for(const w of[1.6,3]){g.lineWidth=w;g.beginPath();for(const[x,p,n,z]of drops)if((z>.75)===(w>2)){const y=470+((p+u*n)%1)*690,X=x-(y-470)*slant-60;g.moveTo(X,y);g.lineTo(X-len*z*slant,y+len*z)}g.stroke()}}
  g.drawImage(words,0,0)}
-return{W,H,T,top:()=>(grey?DULL:SKY)[phase][0],STILL:1.75,init(c){ctx=c.getContext('2d')},set(options){o=options;build()},retext(){text()},render,label:()=>[o.when,o.title,o.facts,o.rice,o.harvest,o.era].filter(Boolean).map(s=>s.replace(/\.$/,'')).join('. ')+'. A stork flies over the rice paddies and leaves a baby in a basket beside a nipa hut.'}})();
+return{W,H,T,top:()=>(grey?DULL:SKY)[phase][0],STILL:1.75,init(c){ctx=c.getContext('2d')},set(options){o=options;build()},retext(){text()},render,label:()=>[o.when,o.title,o.facts,o.rice,o.harvest?o.harvest.text:o.era].filter(Boolean).map(s=>s.replace(/\.$/,'')).join('. ')+'. A stork flies over the rice paddies and leaves a baby in a basket beside a nipa hut.'}})();

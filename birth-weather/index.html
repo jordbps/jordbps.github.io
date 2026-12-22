@@ -29,7 +29,7 @@ button:disabled{opacity:.6;cursor:wait}
 #msg{min-height:26px;margin:12px 0 0;font-weight:600}
 figure{margin:0}canvas{display:block;width:100%;height:auto;border-radius:18px}
 #stage{position:relative}#play{position:absolute;right:12px;bottom:calc(22.3% + 12px);width:auto;min-height:44px;padding:4px 14px;font-size:15px;background:#17301ccc;color:#fff;border-color:#fff8}
-#note{font-size:15px;margin:0 0 10px;max-width:none}#note:empty{display:none}
+details{margin-top:12px;font-size:15px}summary{cursor:pointer;font-weight:600;padding:8px 0}#note{margin:4px 0 0;max-width:none}
 figcaption{font-size:15px;margin:10px 0}
 footer{background:var(--field);color:#fff;padding:26px 18px}footer div{max-width:1044px;margin:auto;font-size:15px}footer p{max-width:80ch;margin:0 0 8px}footer a{color:#fff}
 @media(max-width:720px){main{grid-template-columns:minmax(0,1fr)}}
@@ -37,7 +37,7 @@ footer{background:var(--field);color:#fff;padding:26px 18px}footer div{max-width
 <main>
 <section>
 <h1>What was the weather when you were born?</h1>
-<p>Pick your hometown in the Philippines and your birthday. You'll get a moving card to share, with news from the rice fields that month.</p>
+<p>Pick your hometown in the Philippines and your birthday. Get a moving card to share.</p>
 <form id="form" autocomplete="off">
 <label for="town">Town or city of birth</label>
 <div id="combo"><input id="town" placeholder="Start typing, e.g. Los Baños" required role="combobox" aria-expanded="false" aria-controls="places" aria-autocomplete="list" autocomplete="off" autocorrect="off" spellcheck="false"><ul id="places" role="listbox" aria-label="Towns" hidden></ul></div>
@@ -54,21 +54,25 @@ footer{background:var(--field);color:#fff;padding:26px 18px}footer div{max-width
 <figure>
 <div id="stage"><canvas id="card" width="1080" height="1350" role="img"></canvas><button id="play">Pause</button></div>
 <figcaption id="cap">This is an example card, not real weather.</figcaption>
-<p id="note"></p>
 <div id="acts" hidden>
 <button id="share" hidden>Share to Instagram or Facebook</button>
 <div class="two" id="apps"><a id="ig" href="https://www.instagram.com/" target="_blank" rel="noopener">Save and open Instagram</a><a id="fb" href="https://www.facebook.com/" target="_blank" rel="noopener">Save and open Facebook</a></div>
 <div class="two"><button id="video">Save video</button><button id="gif">Save GIF</button></div>
 <div class="two"><button id="save">Save picture</button><button id="copy">Copy caption</button></div>
 </div>
+<details id="more" hidden><summary>About these figures</summary><p id="note"></p></details>
 </figure>
 </main>
 <footer><div>
-<p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), from ERA5 and ERA5-Land. These are modelled estimates for an area about 11 to 25 km wide, so a short local downpour may be missed.</p>
-<p>Rice yields are from the <a href="https://openstat.psa.gov.ph/">Philippine Statistics Authority</a>, from 1987. Each harvest is compared with the same half-year in the five years before and after. The <a href="https://github.com/jordbps/jordbps.github.io/tree/main/birth-weather">data and method</a> are on GitHub.</p>
-<p>Growth stages are what is usual for the province and date, not a record of that year. They come from <a href="https://doi.org/10.1038/sdata.2017.74">RiceAtlas</a> (Laborte and others, 2017), led by IRRI. Town list from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). Your birthday isn't stored. Your town and birth date are sent to Open-Meteo to look up the weather.</p>
+<p>Your birthday isn't stored. Your town and birth date are sent to Open-Meteo to look up the weather.</p>
+<details><summary>Sources and method</summary>
+<p><b>Weather:</b> <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), from ERA5 and ERA5-Land. Modelled for areas about 11 to 25 km wide, so a short local downpour may be missed.</p>
+<p><b>Harvest:</b> rice yields from the <a href="https://openstat.psa.gov.ph/">Philippine Statistics Authority</a>, from 1987. Each is compared with the same half-year in the five years before and after.</p>
+<p><b>Growth stage:</b> what is usual for the province and date, from <a href="https://doi.org/10.1038/sdata.2017.74">RiceAtlas</a> (Laborte and others, 2017), led by IRRI.</p>
+<p><b>Towns:</b> <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). <a href="https://github.com/jordbps/jordbps.github.io/tree/main/birth-weather">Data and method on GitHub</a>.</p>
+</details>
 </div></footer>
-<script src="scene.js?v=5"></script>
+<script src="scene.js?v=6"></script>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$("card");
@@ -101,7 +105,7 @@ const partName=h=>h<5?'night':h<12?'morning':h<18?'afternoon':'evening';
 
 // ---------- picture (drawn by scene.js) ----------
 Scene.init(cv);
-const example={seed:5,sky:'partly',hour:6,stage:'plant',when:'Example · 12 June, 6 am',title:'I was born on a partly cloudy morning in Los Baños',facts:'25°C at that hour',rice:RICE[5][1],era:"IRRI's famous IR64 rice came out the year I was born."};
+const example={seed:5,calendar:true,sky:'partly',hour:6,stage:'plant',when:'Example · 12 June, 6 am',title:'I was born on a partly cloudy morning in Los Baños',facts:'25°C at that hour',rice:'Rice in Laguna: usually just planted',era:"IRRI's famous IR64 rice came out the year I was born."};
 let current=example,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,clock=Scene.STILL,last=0,seen=true,busy=false;
 function draw(o){current=o;Scene.set(o);clock=playing?0:Scene.STILL;Scene.render(clock);cv.setAttribute('aria-label',Scene.label())}
 function tick(now){requestAnimationFrame(tick);if(busy||!playing||!seen||now-last<30){if(!playing)last=now;return}clock=(clock+Math.min(.1,(now-last)/1000))%Scene.T;last=now;Scene.render(clock)}
@@ -148,14 +152,14 @@ $('part').onchange=()=>{$('timeBox').hidden=$('part').value!=='exact'};
 let calendar=null;const loadCalendar=()=>calendar??=fetch('data/ricecalendar.json?v=1').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(()=>{calendar=null;return null});loadCalendar();
 const since=(a,b)=>((a-b)%365+365)%365,dayName=n=>new Date(2001,0,n).toLocaleDateString('en-GB',{day:'numeric',month:'long'});
 // In the tropics rice takes about 35 days from forming a head to flowering, then about 30 to ripen, so stages count back from harvest.
-function stageOf(age,L){return age<=20?['plant','has usually just been planted']:age<L-65?['grow','is usually sending up new shoots']:age<L-35?['grow','is usually forming its grain heads']:age<L-25?['fill','is usually in flower']:age<L-15?['fill','is usually filling with grain']:age<L-7?['gold','is usually turning gold']:['gold','is usually being harvested']}
+function stageOf(age,L){return age<=20?['plant','usually just planted']:age<L-65?['grow','usually sending up new shoots']:age<L-35?['grow','usually forming grain heads']:age<L-25?['fill','usually in flower']:age<L-15?['fill','usually filling with grain']:age<L-7?['gold','usually turning gold']:['gold','usually being harvested']}
 async function growth(p,d){const D=await loadCalendar();if(!D)return null;
  const [y,m,dd]=d.split('-').map(Number),day=Math.min(365,Math.round((Date.UTC(2001,m-1,Math.min(dd,m===2?28:31))-Date.UTC(2001,0,1))/864e5)+1);
  const city={'Zamboanga City':1,'General Santos':'General Santos City','Davao':'Davao City','Davao City':1}[p.name],place=[city===1?p.name:city,p.prov,D.neighbour[p.prov]].find(k=>k&&D.places[k]);if(!place)return null;
  const S=D.places[place].map(([name,ps,pk,hk,he])=>({name,pk,hk,L:since(hk,pk),age:since(day,pk),before:since(pk,day),early:since(pk,ps),late:since(he,hk)}));
- let s,r;if(s=S.find(s=>s.age<=s.L))r=stageOf(s.age,s.L);else if(s=S.find(s=>s.age-s.L<=Math.min(20,s.late)))r=['gold','is usually being harvested'];else if(s=S.find(s=>s.before<=s.early))r=['plant','is usually being planted'];else if(s=S.find(s=>s.age-s.L<=s.late))r=['gold','is usually still being harvested'];
- return r?{stage:r[0],text:`In ${place}, ${s.name} rice ${r[1]} at this time of year.`,note:`In ${place}, ${s.name} planting usually peaks around ${dayName(s.pk)} and harvest around ${dayName(s.hk)}.`}
-  :{stage:'rest',text:`In ${place}, the fields are usually resting between rice crops at this time of year.`,note:''}}
+ let s,r;if(s=S.find(s=>s.age<=s.L))r=stageOf(s.age,s.L);else if(s=S.find(s=>s.age-s.L<=Math.min(20,s.late)))r=['gold','usually being harvested'];else if(s=S.find(s=>s.before<=s.early))r=['plant','usually being planted'];else if(s=S.find(s=>s.age-s.L<=s.late))r=['gold','usually still being harvested'];
+ return r?{stage:r[0],text:`Rice in ${place}: ${r[1]}`,note:`In ${place}, ${s.name} planting usually peaks around ${dayName(s.pk)} and harvest around ${dayName(s.hk)}.`}
+  :{stage:'rest',text:`Rice in ${place}: usually resting between crops`,note:''}}
 
 // ---------- harvest ----------
 // Yields by province and half-year, from data/yield.json. See README.md for how a harvest is judged.
@@ -166,10 +170,11 @@ async function harvest(p,d){const D=await loadYields();if(!D)return null;
   const s=place&&D.places[place];if(!s)continue;const at=Y=>s[(Y-D.first)*2+half],v=at(y),near=[];
   for(let k=1;k<=5;k++)for(const Y of[y-k,y+k])if(Y>=D.first&&at(Y)!=null)near.push(at(Y));
   if(v==null||near.length<5)continue;
-  const avg=near.reduce((a,b)=>a+b,0)/near.length,pc=Math.round((v/avg-1)*100),n=Math.abs(pc),word=n<3?'about average':(n>10?'very ':'')+(pc>0?'good':'poor');
-  const who=place==='Philippines'?"The Philippines'":place+(place.endsWith('s')?"'":"'s"),when=(half?'July to December ':'January to June ')+y;
-  return{text:`${who} rice harvest that half-year was ${word}: ${v.toFixed(1)} tonnes a hectare, `+(n===0?'level with':`${n}% ${pc>0?'above':'below'}`)+` the ${near.length}-year average.`,
-   note:`Rice yield for ${when}: ${v.toFixed(2)} tonnes a hectare in ${place==='Philippines'?'the Philippines as a whole':place}. The average for the same months in the ${near.length} nearest years was ${avg.toFixed(2)}.`}}
+  const avg=near.reduce((a,b)=>a+b,0)/near.length,pc=Math.round((v/avg-1)*100),n=Math.abs(pc);
+  const where=place==='Philippines'?'Philippines':place,when=(half?'Jul–Dec ':'Jan–Jun ')+y,bars=[];
+  for(let Y=y-5;Y<=y+5;Y++)if(Y>=D.first&&(Y-D.first)*2+half<s.length)bars.push([Y,at(Y)??null]);
+  return{place:where,when,year:y,v,avg,pc,bars,text:`${where} rice harvest, ${when}: `+(n<3?'about average':`${n}% ${pc>0?'above':'below'} average`),
+   note:`${where} rice yield, ${when}: ${v.toFixed(2)} tonnes a hectare. Average of the ${near.length} nearest years: ${avg.toFixed(2)}.`}}
  return y<D.first?{note:`Rice yield records by province start in ${D.first}, so this card has no harvest result.`}:null}
 
 // ---------- weather ----------
@@ -192,8 +197,8 @@ $('form').onsubmit=async e=>{e.preventDefault();clearTimeout(timer);
   const tm=exact?new Date(2000,0,1,...$('time').value.split(':')).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
   const [crop,grow]=await Promise.all([harvest(p,d),growth(p,d)]);
   current={seed:Y*372+M*31+D,sky,hour,stage:grow?.stage||RICE[M-1][0],when:nice+(tm?', '+tm:''),title:`I was born on a ${word} ${noun} in ${p.name}`,
-   facts:`${lo===hi?lo+'°C':lo+' to '+hi+'°C'}, ${mm}${exact?' that hour':''}`,rice:grow?.text||RICE[M-1][1],harvest:crop?.text,era:era(d)};$('note').textContent=[grow?.note,crop?.note].filter(Boolean).join(' ');
-  draw(current);caption=`${current.title}! ${current.facts}. ${current.rice} ${current.harvest?current.harvest+' ':''}${current.era} What was the weather when you were born?`;
+   facts:`${lo===hi?lo+'°C':lo+' to '+hi+'°C'}, ${mm}${exact?' that hour':''}`,rice:grow?.text||RICE[M-1][1],harvest:crop?.text?crop:null,calendar:!!grow,era:era(d)};$('note').textContent=[grow?.note,crop?.note].filter(Boolean).join(' ');$('more').hidden=!$('note').textContent;
+  draw(current);caption=`${current.title}! ${current.facts}.${current.harvest?' '+current.harvest.text+'.':''} ${current.era} What was the weather when you were born? ${location.origin}${location.pathname}`;
   $('cap').textContent=full(p)+'.';ready();$('acts').hidden=false;$('msg').textContent='';
   if(innerWidth<=720)cv.scrollIntoView({block:'start'});
  }catch(err){$('msg').textContent=err.message==='no data'?'There is no weather record for that date. Try another.':err instanceof TypeError?(self!==top||location.protocol!=='https:'?"This preview can't reach the weather service. Open the page in Chrome, Edge or Safari instead.":"Couldn't reach the weather service. Check your internet, or turn off any ad blocker for this page."):'The weather service answered with an error: '+err.message+'. Try again in a minute.'}
@@ -229,11 +234,11 @@ const canShare=f=>{try{return phone&&!!f&&!!navigator.canShare?.({files:[f]})}ca
 const best=()=>vid||pic;
 async function ready(){const my=++job,where=$('cap').textContent;pic=vid=null;$('acts').inert=true;$('acts').style.opacity=.5;$('video').hidden=false;$('video').parentNode.style.gridTemplateColumns='';
  pic=await still();if(my!==job)return;
- const say=p=>{$('cap').textContent=`${where} Making your video: ${p}%. Keep this page open.`};say(0);
+ const say=p=>{$('cap').textContent=`Making your video: ${p}%`};say(0);
  for(const make of[async()=>{const c=await encoder();return c&&encode(c,my,say)},async()=>VT&&(say(50),record(my))]){try{const v=await make();if(my!==job)return;if(v&&v.size>2e4){vid=v;break}}catch(e){console.warn('Video:',e)}if(my!==job)return}
  if(!vid){$('video').hidden=true;$('video').parentNode.style.gridTemplateColumns='minmax(0,1fr)'}
  const ok=canShare(best()),what=vid?'video':'picture';$('share').hidden=!ok;$('apps').hidden=ok;$('acts').inert=false;$('acts').style.opacity='';
- $('cap').textContent=where+(ok?` Tap Share, then pick Instagram or Facebook. The caption gets copied too, ready to paste.`:` The Instagram and Facebook buttons save the ${what} and copy the caption, then open the site.`)}
+ $('cap').textContent=where+(ok?' The caption gets copied too, ready to paste.':` Saves the ${what} and copies the caption.`)}
 const copyCap=()=>navigator.clipboard?.writeText(caption).catch(()=>{});
 function save(f){if(!f)return;const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
 $('share').onclick=()=>{if(!best())return;copyCap();navigator.share({files:[best()]}).catch(e=>{if(e.name!=='AbortError'){$('share').hidden=true;$('apps').hidden=false;$('cap').textContent="Your phone's share menu didn't open. Use the buttons here instead."}})};

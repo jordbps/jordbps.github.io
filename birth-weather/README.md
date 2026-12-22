@@ -27,5 +27,5 @@ Metro Manila uses Bulacan, Davao Occidental uses Davao del Sur and Tawi-Tawi use
 ## How a harvest is judged
 The yield for the half-year of birth is compared with the average for the same half-year in the five years before and the five years after.
 Yields have risen steadily, so comparing only with earlier years would make almost every harvest look good.
-Within 3% is "about average", 3 to 10% is "good" or "poor", and over 10% is "very good" or "very poor".
+The card shows one bar per year, with the birth year in yellow and a dashed line at the average of the other years. Within 3% is called "average".
 Fewer than five years to compare: no verdict. Metro Manila uses the national figure.
