@@ -28,7 +28,7 @@ button:disabled{opacity:.6;cursor:wait}
 #acts>*{margin-top:10px}
 #msg{min-height:26px;margin:12px 0 0;font-weight:600}
 figure{margin:0}canvas{display:block;width:100%;height:auto;border-radius:18px}
-#stage{position:relative}#play{position:absolute;right:12px;bottom:calc(19.3% + 12px);width:auto;min-height:44px;padding:4px 14px;font-size:15px;background:#17301ccc;color:#fff;border-color:#fff8}
+#stage{position:relative}#play{position:absolute;right:12px;bottom:calc(22.3% + 12px);width:auto;min-height:44px;padding:4px 14px;font-size:15px;background:#17301ccc;color:#fff;border-color:#fff8}
 #note{font-size:15px;margin:0 0 10px;max-width:none}#note:empty{display:none}
 figcaption{font-size:15px;margin:10px 0}
 footer{background:var(--field);color:#fff;padding:26px 18px}footer div{max-width:1044px;margin:auto;font-size:15px}footer p{max-width:80ch;margin:0 0 8px}footer a{color:#fff}
@@ -66,9 +66,9 @@ footer{background:var(--field);color:#fff;padding:26px 18px}footer div{max-width
 <footer><div>
 <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), from ERA5 and ERA5-Land. These are modelled estimates for an area about 11 to 25 km wide, so a short local downpour may be missed.</p>
 <p>Rice yields are from the <a href="https://openstat.psa.gov.ph/">Philippine Statistics Authority</a>, from 1987. Each harvest is compared with the same half-year in the five years before and after. The <a href="https://github.com/jordbps/jordbps.github.io/tree/main/birth-weather">data and method</a> are on GitHub.</p>
-<p>Rice seasons are typical for the Philippines and vary by region. Town list from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). Your birthday isn't stored. Your town and birth date are sent to Open-Meteo to look up the weather.</p>
+<p>Growth stages are what is usual for the province and date, not a record of that year. They come from <a href="https://doi.org/10.1038/sdata.2017.74">RiceAtlas</a> (Laborte and others, 2017), led by IRRI. Town list from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). Your birthday isn't stored. Your town and birth date are sent to Open-Meteo to look up the weather.</p>
 </div></footer>
-<script src="scene.js?v=4"></script>
+<script src="scene.js?v=5"></script>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$("card");
@@ -78,7 +78,7 @@ const lim=new Date(Date.now()-6*864e5);
 $('date').max=`${lim.getFullYear()}-${pad(lim.getMonth()+1)}-${pad(lim.getDate())}`;
 
 // ---------- words ----------
-const RICE=[ // what the fields look like, and what to say, January to December
+const RICE=[ // used only where RiceAtlas has no calendar, such as Batanes: what the fields look like, and what to say, January to December
  ['plant','The dry-season rice was going into the paddies.'],['grow','The dry-season rice was green and growing.'],['grow','The dry-season rice was green and growing.'],
  ['gold','Farmers were bringing in the dry-season harvest.'],['gold','The last of the dry-season rice was coming in.'],
  ['plant','It was peak planting time for the wet-season rice.'],['plant','It was peak planting time for the wet-season rice.'],
@@ -143,6 +143,20 @@ $('places').onmousedown=e=>e.preventDefault();
 $('town').onkeydown=e=>{if($('places').hidden)return;if(e.key==='ArrowDown'){e.preventDefault();move(act+1)}else if(e.key==='ArrowUp'){e.preventDefault();move(act<0?-1:act-1)}else if(e.key==='Enter'){e.preventDefault();pick(opts[Math.max(act,0)])}else if(e.key==='Escape')close()};
 $('part').onchange=()=>{$('timeBox').hidden=$('part').value!=='exact'};
 
+// ---------- growth stage ----------
+// Usual planting and harvest dates by province, from IRRI's RiceAtlas (data/ricecalendar.json).
+let calendar=null;const loadCalendar=()=>calendar??=fetch('data/ricecalendar.json?v=1').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(()=>{calendar=null;return null});loadCalendar();
+const since=(a,b)=>((a-b)%365+365)%365,dayName=n=>new Date(2001,0,n).toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+// In the tropics rice takes about 35 days from forming a head to flowering, then about 30 to ripen, so stages count back from harvest.
+function stageOf(age,L){return age<=20?['plant','has usually just been planted']:age<L-65?['grow','is usually sending up new shoots']:age<L-35?['grow','is usually forming its grain heads']:age<L-25?['fill','is usually in flower']:age<L-15?['fill','is usually filling with grain']:age<L-7?['gold','is usually turning gold']:['gold','is usually being harvested']}
+async function growth(p,d){const D=await loadCalendar();if(!D)return null;
+ const [y,m,dd]=d.split('-').map(Number),day=Math.min(365,Math.round((Date.UTC(2001,m-1,Math.min(dd,m===2?28:31))-Date.UTC(2001,0,1))/864e5)+1);
+ const city={'Zamboanga City':1,'General Santos':'General Santos City','Davao':'Davao City','Davao City':1}[p.name],place=[city===1?p.name:city,p.prov,D.neighbour[p.prov]].find(k=>k&&D.places[k]);if(!place)return null;
+ const S=D.places[place].map(([name,ps,pk,hk,he])=>({name,pk,hk,L:since(hk,pk),age:since(day,pk),before:since(pk,day),early:since(pk,ps),late:since(he,hk)}));
+ let s,r;if(s=S.find(s=>s.age<=s.L))r=stageOf(s.age,s.L);else if(s=S.find(s=>s.age-s.L<=Math.min(20,s.late)))r=['gold','is usually being harvested'];else if(s=S.find(s=>s.before<=s.early))r=['plant','is usually being planted'];else if(s=S.find(s=>s.age-s.L<=s.late))r=['gold','is usually still being harvested'];
+ return r?{stage:r[0],text:`In ${place}, ${s.name} rice ${r[1]} at this time of year.`,note:`In ${place}, ${s.name} planting usually peaks around ${dayName(s.pk)} and harvest around ${dayName(s.hk)}.`}
+  :{stage:'rest',text:`In ${place}, the fields are usually resting between rice crops at this time of year.`,note:''}}
+
 // ---------- harvest ----------
 // Yields by province and half-year, from data/yield.json. See README.md for how a harvest is judged.
 let yields=null;const loadYields=()=>yields??=fetch('data/yield.json?v=1').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(()=>{yields=null;return null});loadYields();
@@ -176,9 +190,9 @@ $('form').onsubmit=async e=>{e.preventDefault();clearTimeout(timer);
   const lo=Math.round(Math.min(...T)),hi=Math.round(Math.max(...T)),mm=x.rain<.1?'no rain':x.rain.toFixed(1)+' mm of rain';
   const [Y,M,D]=d.split('-').map(Number),nice=new Date(Y,M-1,D).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const tm=exact?new Date(2000,0,1,...$('time').value.split(':')).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
-  const crop=await harvest(p,d);
-  current={seed:Y*372+M*31+D,sky,hour,stage:RICE[M-1][0],when:nice+(tm?', '+tm:''),title:`I was born on a ${word} ${noun} in ${p.name}`,
-   facts:`${lo===hi?lo+'°C':lo+' to '+hi+'°C'}, ${mm}${exact?' that hour':''}`,rice:RICE[M-1][1],harvest:crop?.text,era:era(d)};$('note').textContent=crop?.note||'';
+  const [crop,grow]=await Promise.all([harvest(p,d),growth(p,d)]);
+  current={seed:Y*372+M*31+D,sky,hour,stage:grow?.stage||RICE[M-1][0],when:nice+(tm?', '+tm:''),title:`I was born on a ${word} ${noun} in ${p.name}`,
+   facts:`${lo===hi?lo+'°C':lo+' to '+hi+'°C'}, ${mm}${exact?' that hour':''}`,rice:grow?.text||RICE[M-1][1],harvest:crop?.text,era:era(d)};$('note').textContent=[grow?.note,crop?.note].filter(Boolean).join(' ');
   draw(current);caption=`${current.title}! ${current.facts}. ${current.rice} ${current.harvest?current.harvest+' ':''}${current.era} What was the weather when you were born?`;
   $('cap').textContent=full(p)+'.';ready();$('acts').hidden=false;$('msg').textContent='';
   if(innerWidth<=720)cv.scrollIntoView({block:'start'});

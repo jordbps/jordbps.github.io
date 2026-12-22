@@ -1,0 +1,82 @@
+REGION,SUB_REGION,NAME1,PLANT_ST1,PLANT_PK1,PLANT_END1,HARV_ST1,HARV_PK1,HARV_END1,NAME2,PLANT_ST2,PLANT_PK2,PLANT_END2,HARV_ST2,HARV_PK2,HARV_END2,NAME3,PLANT_ST3,PLANT_PK3,PLANT_END3,HARV_ST3,HARV_PK3,HARV_END3
+CAR,Abra,Wet,105,181,258,227,304,15,Dry,319,15,15,74,135,135,,0,0,0,0,0,0
+Region 13 - CARAGA,Agusan del Norte,Wet,191,219,273,278,329,354,Dry,344,26,90,64,136,182,,0,0,0,0,0,0
+Region 13 - CARAGA,Agusan del Sur,Wet,166,203,258,253,313,349,Dry,349,15,90,69,125,182,,0,0,0,0,0,0
+Region 6 - Western Visayas,Aklan,Wet,135,181,258,227,288,349,Dry,319,15,74,46,105,166,,0,0,0,0,0,0
+Region 5 - Bicol,Albay,Wet,152,196,212,244,288,302,Dry,1,15,31,91,105,121,,0,0,0,0,0,0
+Region 6 - Western Visayas,Antique,Wet,135,166,258,227,288,349,Dry,319,15,74,46,105,166,,0,0,0,0,0,0
+CAR,Apayao,Wet,166,181,206,268,301,324,Dry,349,361,31,79,116,135,,0,0,0,0,0,0
+Region 3 - Central Luzon,Aurora,Wet,213,227,243,335,349,365,Dry,1,15,31,91,105,120,,0,0,0,0,0,0
+ARMM,Basilan,Wet,74,151,196,166,243,288,Dry,319,15,15,46,105,105,,0,0,0,0,0,0
+Region 3 - Central Luzon,Bataan,Wet,135,181,258,258,304,15,Dry,319,15,74,46,105,166,,0,0,0,0,0,0
+Region 4A - CALABARZON,Batangas,Wet,152,166,181,213,227,243,Dry,319,349,74,74,105,196,,0,0,0,0,0,0
+CAR,Benguet,Wet,105,196,258,227,319,15,Dry,349,15,46,74,105,135,,0,0,0,0,0,0
+Region 8 - Eastern Visayas,Biliran,Wet,152,181,211,274,304,334,Dry,335,364,30,91,120,150,,0,0,0,0,0,0
+Region 7 - Central Visayas,Bohol,Wet,152,166,181,274,288,304,Dry,335,349,365,74,74,90,,0,0,0,0,0,0
+Region 10 - Northern Mindanao,Bukidnon,Wet,121,135,151,274,288,304,Dry,244,258,273,335,349,365,Third,1,15,31,91,105,120
+Region 3 - Central Luzon,Bulacan,Wet,152,186,242,244,298,334,Dry,1,36,90,91,146,181,,0,0,0,0,0,0
+Region 2 - Cagayan,Cagayan,Wet,121,147,217,244,317,335,,0,0,0,0,0,0,,0,0,0,0,0,0
+Region 5 - Bicol,Camarines Norte,Wet,105,196,227,196,288,319,Dry,319,15,46,46,105,135,,0,0,0,0,0,0
+Region 5 - Bicol,Camarines Sur,Wet,196,212,227,288,304,317,Dry,319,334,349,44,59,74,,0,0,0,0,0,0
+Region 10 - Northern Mindanao,Camiguin,Wet,15,30,46,115,142,161,Dry,196,211,227,298,326,344,,0,0,0,0,0,0
+Region 6 - Western Visayas,Capiz,Wet,135,166,258,227,288,349,Dry,319,15,74,46,105,166,,0,0,0,0,0,0
+Region 5 - Bicol,Catanduanes,Wet,105,196,227,196,288,319,Dry,319,15,46,46,105,135,,0,0,0,0,0,0
+Region 4A - CALABARZON,Cavite,Wet,74,181,258,196,304,15,Dry,319,319,74,74,74,196,,0,0,0,0,0,0
+Region 7 - Central Visayas,Cebu,Wet,74,135,227,196,258,349,Dry,319,349,46,46,74,135,,0,0,0,0,0,0
+Region 11 - Davao,Compostela Valley,Wet,152,166,181,274,288,304,Dry,335,349,365,74,74,90,,0,0,0,0,0,0
+Region 11 - Davao,Davao City,Wet,135,181,258,227,273,349,Dry,319,349,74,46,74,166,,0,0,0,0,0,0
+Region 11 - Davao,Davao Oriental,Wet,152,166,181,274,288,304,Dry,335,349,365,74,74,90,Third,60,60,90,121,151,151
+Region 11 - Davao,Davao del Norte,Wet,121,150,181,244,273,304,Dry,305,334,365,60,89,120,,0,0,0,0,0,0
+Region 11 - Davao,Davao del Sur,Wet,152,166,181,244,258,273,Dry,335,349,365,60,74,90,Third,121,135,151,244,258,273
+Region 13 - CARAGA,Dinagat Island,Wet,181,196,212,293,309,325,Dry,334,15,58,85,132,173,,0,0,0,0,0,0
+Region 8 - Eastern Visayas,Eastern Samar,Wet,135,166,227,227,273,319,Dry,319,349,74,74,105,196,,0,0,0,0,0,0
+Region 12 - SOCCSKSARGEN,General Santos City,Wet,135,166,181,258,288,304,Dry,319,349,365,74,105,120,,0,0,0,0,0,0
+Region 6 - Western Visayas,Guimaras,Wet,135,166,258,227,258,349,Dry,319,15,74,46,105,166,,0,0,0,0,0,0
+CAR,Ifugao,Wet,122,143,184,219,258,277,Dry,306,310,3,38,60,63,,0,0,0,0,0,0
+Region 1 - Ilocos,Ilocos Norte,Wet,152,166,181,274,288,304,Dry,274,288,304,32,46,59,Third,32,46,59,121,135,151
+Region 1 - Ilocos,Ilocos Sur,Wet,134,195,243,232,300,349,Dry,283,331,31,10,72,151,Third,15,46,74,130,151,171
+Region 6 - Western Visayas,Iloilo,Wet,152,166,181,244,258,273,Dry,274,288,304,1,15,31,Third,32,46,59,121,135,151
+Region 2 - Cagayan,Isabela,Wet,140,193,243,253,308,364,Dry,288,341,30,46,91,140,,0,0,0,0,0,0
+CAR,Kalinga,Wet,182,202,243,274,312,334,Dry,1,21,59,91,131,151,,0,0,0,0,0,0
+Region 1 - Ilocos,La Union,Wet,135,196,258,258,319,15,Dry,319,334,46,46,59,135,,0,0,0,0,0,0
+Region 4A - CALABARZON,Laguna,Wet,152,166,181,274,288,304,Dry,335,349,365,91,105,120,,0,0,0,0,0,0
+Region 10 - Northern Mindanao,Lanao del Norte,Wet,74,90,135,164,180,225,Dry,319,334,74,46,59,166,,0,0,0,0,0,0
+ARMM,Lanao del Sur,Wet,74,105,227,164,195,317,Dry,319,15,46,46,105,135,,0,0,0,0,0,0
+Region 8 - Eastern Visayas,Leyte,Wet,305,362,59,60,107,151,Dry,121,177,243,244,292,363,,0,0,0,0,0,0
+ARMM,Maguindanao,Wet,152,166,181,244,258,273,Dry,1,15,31,91,105,120,,0,0,0,0,0,0
+Region 4B - MIMAROPA,Marinduque,Wet,74,135,196,166,227,288,Dry,319,15,15,74,135,135,,0,0,0,0,0,0
+Region 5 - Bicol,Masbate,Wet,105,196,227,196,288,319,Dry,319,15,46,46,105,135,,0,0,0,0,0,0
+Region 10 - Northern Mindanao,Misamis Occidental,Wet,121,142,182,213,253,273,Dry,274,293,334,1,41,59,,0,0,0,0,0,0
+Region 10 - Northern Mindanao,Misamis Oriental,Wet,135,150,166,248,293,339,Dry,319,334,349,64,79,95,,0,0,0,0,0,0
+CAR,Mountain Province,Wet,105,181,258,227,304,15,Dry,349,365,46,105,120,166,,0,0,0,0,0,0
+Region 6 - Western Visayas,Negros Occidental,Wet,135,196,258,258,319,15,Dry,319,15,74,46,105,135,,0,0,0,0,0,0
+Region 7 - Central Visayas,Negros Oriental,Wet,74,151,258,196,273,15,Dry,319,15,74,46,105,135,,0,0,0,0,0,0
+Region 12 - SOCCSKSARGEN,North Cotabato,Wet,121,135,151,258,288,319,Dry,319,349,15,74,135,151,,0,0,0,0,0,0
+Region 8 - Eastern Visayas,Northern Samar,Wet,152,166,181,244,258,273,Dry,305,319,334,74,74,90,,0,0,0,0,0,0
+Region 3 - Central Luzon,Nueva Ecija,Wet,152,189,227,258,285,314,Dry,360,21,59,69,111,130,,0,0,0,0,0,0
+Region 2 - Cagayan,Nueva Vizcaya,Wet,74,181,258,196,288,15,Dry,319,15,74,46,105,166,,0,0,0,0,0,0
+Region 4B - MIMAROPA,Occidental Mindoro,Wet,135,179,243,253,309,365,Dry,305,349,59,1,90,151,,0,0,0,0,0,0
+Region 4B - MIMAROPA,Oriental Mindoro,Wet,121,179,243,213,290,365,Dry,305,349,31,32,120,151,,0,0,0,0,0,0
+Region 4B - MIMAROPA,Palawan,Wet,121,166,212,243,276,319,Dry,305,328,365,32,73,105,,0,0,0,0,0,0
+Region 3 - Central Luzon,Pampanga,Wet,182,196,212,305,319,334,Dry,335,349,365,74,74,90,,0,0,0,0,0,0
+Region 1 - Ilocos,Pangasinan,Wet,182,196,212,305,319,334,Dry,335,349,365,60,88,90,,0,0,0,0,0,0
+Region 4A - CALABARZON,Quezon,Wet,182,196,212,274,288,304,Dry,335,349,365,74,74,90,,0,0,0,0,0,0
+Region 2 - Cagayan,Quirino,Wet,121,166,212,244,288,334,Dry,307,341,31,32,82,120,,0,0,0,0,0,0
+Region 4A - CALABARZON,Rizal,Wet,74,196,258,196,319,15,Dry,319,15,74,74,135,196,,0,0,0,0,0,0
+Region 4B - MIMAROPA,Romblon,Wet,145,169,222,255,289,342,Dry,278,300,314,23,55,69,,0,0,0,0,0,0
+Region 12 - SOCCSKSARGEN,Sarangani,Wet,105,135,166,227,243,258,Dry,319,334,349,105,135,166,,0,0,0,0,0,0
+Region 7 - Central Visayas,Siquijor,Wet,74,135,227,196,258,349,Dry,319,349,15,46,74,135,,0,0,0,0,0,0
+Region 5 - Bicol,Sorsogon,Wet,152,196,212,244,288,302,Dry,335,349,365,60,74,90,,0,0,0,0,0,0
+Region 12 - SOCCSKSARGEN,South Cotabato,Wet,135,166,181,258,288,304,Dry,319,349,365,74,105,120,,0,0,0,0,0,0
+Region 8 - Eastern Visayas,Southern Leyte,Wet,135,196,258,258,319,15,Dry,319,349,74,74,105,196,,0,0,0,0,0,0
+Region 12 - SOCCSKSARGEN,Sultan Kudarat,Wet,135,151,166,227,244,258,Dry,288,304,319,15,46,59,,0,0,0,0,0,0
+ARMM,Sulu,Wet,74,151,196,166,243,288,,0,0,0,0,0,0,,0,0,0,0,0,0
+Region 13 - CARAGA,Surigao del Norte,Wet,136,184,273,228,298,365,Dry,335,35,95,60,145,212,,0,0,0,0,0,0
+Region 13 - CARAGA,Surigao del Sur,Wet,161,206,250,258,316,365,Dry,339,23,74,84,134,181,,0,0,0,0,0,0
+Region 3 - Central Luzon,Tarlac,Wet,182,196,212,274,288,304,Dry,335,349,365,74,74,90,,0,0,0,0,0,0
+Region 8 - Eastern Visayas,Western Samar,Wet,135,166,258,227,288,349,Dry,319,365,74,74,120,196,,0,0,0,0,0,0
+Region 3 - Central Luzon,Zambales,Wet,135,196,258,227,288,349,Dry,319,334,15,46,59,105,,0,0,0,0,0,0
+Region 9 - Zamboanga Peninsula,Zamboanga City,Wet,166,166,196,258,273,288,Dry,319,15,74,46,105,166,,0,0,0,0,0,0
+Region 9 - Zamboanga Peninsula,Zamboanga Sibugay,Wet,152,166,181,244,258,273,Dry,305,319,334,32,46,59,,0,0,0,0,0,0
+Region 9 - Zamboanga Peninsula,Zamboanga del Norte,Wet,152,166,181,244,258,273,Dry,305,319,334,32,46,59,,0,0,0,0,0,0
+Region 9 - Zamboanga Peninsula,Zamboanga del Sur,Wet,152,166,181,244,258,273,Dry,274,288,304,1,15,31,,0,0,0,0,0,0

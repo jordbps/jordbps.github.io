@@ -10,11 +10,19 @@ Live at https://jordbps.github.io/birth-weather/
 | `gifenc.esm.js`, `mp4-muxer.mjs` | Make the GIF and the video (MIT licence) |
 | `data/psa-palay-*.csv` | Original tables from PSA, downloaded 22 December 2026 |
 | `data/yield.json` | Yield by province and half-year, made by `data/build_yield.py` |
+| `data/riceatlas-philippines.csv` | Philippine rows of RiceAtlas |
+| `data/ricecalendar.json` | Usual planting and harvest dates by province, made by `data/build_calendar.py` |
 
 ## Sources
 - **Weather:** Open-Meteo.com archive (ERA5 and ERA5-Land), CC BY 4.0. Free for non-commercial use.
 - **Towns:** GeoNames, CC BY 4.0, with some cities added by hand.
 - **Rice yields:** Philippine Statistics Authority, OpenSTAT: *Palay and Corn: Volume of Production* (0012E4EVCP0) and *Area Harvested* (0022E4EAHC0), 1987 to 2026. The latest figures may be preliminary.
+- **Rice calendar:** Laborte, A.G. et al. (2017). RiceAtlas, a spatial database of global rice calendars and production. *Scientific Data* 4:170074. https://doi.org/10.1038/sdata.2017.74. Data: https://doi.org/10.7910/DVN/JE6R2R
+
+## How the growth stage is worked out
+It is the usual stage for the province and date, not a record of that year.
+Stages count back from the usual harvest peak: about 30 days of ripening, and about 35 days before that from forming a head to flowering.
+Metro Manila uses Bulacan, Davao Occidental uses Davao del Sur and Tawi-Tawi uses Sulu, because RiceAtlas doesn't list them. Batanes uses a national calendar.
 
 ## How a harvest is judged
 The yield for the half-year of birth is compared with the average for the same half-year in the five years before and the five years after.

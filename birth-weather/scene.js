@@ -1,7 +1,7 @@
 // Draws the birth card as a seamless 7-second loop.
 // Scene.set(options) prepares a card, Scene.render(t) draws the moment t (0 to Scene.T seconds).
 const Scene=(()=>{
-const W=1080,H=1350,T=7,HZ=770,FLOOR=1090,VX=540,TAU=Math.PI*2;
+const W=1080,H=1350,T=7,HZ=770,FLOOR=1050,VX=540,TAU=Math.PI*2;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
 const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 const ease=p=>p<.5?2*p*p:1-(-2*p+2)**2/2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -11,16 +11,16 @@ const BABY={x:415,y:925};
 // ---------- colours ----------
 const SKY={night:['#081537','#17305f','#3a5688'],dawn:['#2f62ad','#e79a8a','#ffd9a0'],dusk:['#4c3a80','#d9657a','#ffbe72'],day:['#1673c9','#58b4ea','#cfeefb']};
 const DULL={night:['#0b1328','#1d2a45','#39496a'],dawn:['#44566f','#7f8896','#b9b3b0'],dusk:['#3d3d58','#75697c','#b39690'],day:['#4a6981','#86a0b0','#c6d3d8']};
-const LEAF={plant:['#8fc63f','#74b235','#a4d455','#5e9c2f'],grow:['#2f8f2d','#3fa336','#237a27','#58b53f'],fill:['#4c9a30','#66aa39','#3c842b','#86b844'],gold:['#b99a35','#cda83a','#9d8a31','#8f9a3a']};
-const TALL={plant:50,grow:112,fill:122,gold:116};
+const LEAF={plant:['#8fc63f','#74b235','#a4d455','#5e9c2f'],grow:['#2f8f2d','#3fa336','#237a27','#58b53f'],fill:['#4c9a30','#66aa39','#3c842b','#86b844'],rest:['#c2a55a','#a98c48','#b89a50','#8c7a42'],gold:['#b99a35','#cda83a','#9d8a31','#8f9a3a']};
+const TALL={rest:24,plant:50,grow:112,fill:122,gold:116};
 
 // ---------- one clump of rice, drawn in several sway positions ----------
 function clump(stage,seed,sway){
- const [c,g]=mk(170,170),r=rnd(seed),n={plant:7,grow:24,fill:25,gold:23}[stage],h=TALL[stage];
+ const [c,g]=mk(170,170),r=rnd(seed),n={rest:12,plant:7,grow:24,fill:25,gold:23}[stage],h=TALL[stage];
  g.translate(85,164);
  const leaf=(x0,len,lean,col,w)=>{const tx=x0+lean*len+sway*len*.13,ty=-len*(1-Math.abs(lean)*.28),mx=x0+lean*len*.25+sway*len*.03,my=-len*.62;
   g.fillStyle=col;g.beginPath();g.moveTo(x0-w,0);g.quadraticCurveTo(mx-w,my,tx,ty);g.quadraticCurveTo(mx+w,my,x0+w,0);g.fill()};
- for(let i=0;i<n;i++)leaf((r()-.5)*(stage==='plant'?8:20),h*(.68+r()*.36),(r()-.5)*(stage==='plant'?.75:.95),LEAF[stage][r()*4|0],stage==='plant'?1.8:2.5);
+ for(let i=0;i<n;i++)leaf((r()-.5)*(stage==='plant'?8:stage==='rest'?15:20),h*(.68+r()*.36),(r()-.5)*(stage==='rest'?.3:stage==='plant'?.75:.95),LEAF[stage][r()*4|0],stage==='plant'?1.8:2.5);
  if(stage==='gold'||stage==='fill')for(let i=0;i<9;i++){ // drooping heads of grain
   const x0=(r()-.5)*16,d=r()<.5?-1:1,len=h*(.85+r()*.2),bx=x0+d*(8+r()*24)+sway*13,by=-len,droop=stage==='gold'?34+r()*14:20+r()*8,ex=bx+d*(18+r()*10)+sway*5,ey=by+droop;
   g.strokeStyle=stage==='gold'?'#b48f30':'#7aa63f';g.lineWidth=1.5;g.beginPath();g.moveTo(x0,0);g.quadraticCurveTo(x0,-len*.7,bx,by);g.quadraticCurveTo(ex,by-5,ex,ey);g.stroke();
@@ -82,7 +82,7 @@ function build(){
  // flooded field mirrors the sky
  k=g.createLinearGradient(0,HZ,0,FLOOR);k.addColorStop(0,S[2]);k.addColorStop(.35,S[1]);k.addColorStop(1,S[0]);g.fillStyle=k;g.fillRect(0,HZ,W,H-HZ);
  g.save();g.globalAlpha=.4;g.translate(0,HZ*2);g.scale(1,-1);g.drawImage(land,0,HZ-90,W,90,0,HZ-90,W,90);g.restore();
- g.fillStyle=o.stage==='plant'?'rgba(92,74,44,.3)':'rgba(44,62,24,.88)';g.fillRect(0,HZ,W,H-HZ);
+ g.fillStyle=o.stage==='rest'?'rgba(122,100,62,.86)':o.stage==='plant'?'rgba(92,74,44,.3)':'rgba(44,62,24,.88)';g.fillRect(0,HZ,W,H-HZ);
  // far fields, a patchwork
  const far=LEAF[o.stage];for(let i=0;i<7;i++){const y=HZ+i*i*.75;for(let x=-40;x<W;){const w=70+R()*150;g.fillStyle=far[R()*4|0];g.globalAlpha=o.stage==='plant'?.45:.9;g.beginPath();g.moveTo(x,y);g.lineTo(x+w-5,y);g.lineTo(x+w-3+i*2,y+2+i*1.5);g.lineTo(x+i*2,y+2+i*1.5);g.fill();x+=w}}g.globalAlpha=1;
  // earth banks between the paddies
@@ -117,7 +117,7 @@ function text(){let g;[words,g]=mk(W,H);
  let size=92;do{size-=4;g.font=`400 ${size}px "Lilita One",Figtree,sans-serif`}while(size>52&&lines(o.title)>3);
  const y=wrap(o.title,60,125+size,960,size*1.04);g.font='700 40px Figtree,sans-serif';wrap(o.facts,60,Math.min(y+8,500),960,48);
  g.shadowBlur=0;g.shadowColor='transparent';g.fillStyle='#17301c';g.fillRect(0,FLOOR,W,H-FLOOR);g.fillStyle='#ffd23f';g.font='700 36px Figtree,sans-serif';
- let y2=wrap(o.rice,60,o.harvest?1142:1160,960,44)+3;g.fillStyle='#fff';g.font='600 32px Figtree,sans-serif';if(o.harvest)y2=wrap(o.harvest,60,y2,960,40)+3;wrap(o.era,60,y2,960,40);
+ let y2=wrap(o.rice,60,o.harvest?1102:1125,960,44)+3;g.fillStyle='#fff';g.font='600 32px Figtree,sans-serif';if(o.harvest)y2=wrap(o.harvest,60,y2,960,40)+3;wrap(o.era,60,y2,960,40);
  g.font='400 23px Figtree,sans-serif';g.fillText(o.harvest?'Weather estimate: Open-Meteo.com, ERA5. Harvest: Philippine Statistics Authority':'Weather estimate: Open-Meteo.com, ERA5',60,1330)}
 
 // ---------- stork and baby ----------
