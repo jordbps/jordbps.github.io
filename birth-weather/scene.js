@@ -155,7 +155,7 @@ function baby(g,t){const a=clamp((T-.05-t)/.3,0,1),q=clamp((t-2.95)/.35,0,1),b=1
  g.fillStyle='#e8344e';for(let i=0;i<4;i++){const p=(t-3.3-i*.62)/1.7;if(p>0&&p<1){g.globalAlpha=Math.sin(p*Math.PI)*a;heart(g,BABY.x+[-34,30,-8,46][i]+Math.sin(p*7+i)*9,BABY.y-92-p*110,9+i%2*4)}}g.globalAlpha=1}
 
 // ---------- one frame ----------
-function render(t){const g=ctx,night=phase==='night';t=((t%T)+T)%T;const u=t/T;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+function render(t,g=ctx){const night=phase==='night';t=((t%T)+T)%T;const u=t/T;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
  g.drawImage(sky,0,0);
  for(const c of clouds)g.drawImage(c.c,c.x+Math.sin(u*TAU+c.p)*c.a,c.y,420*c.s,220*c.s);
  g.drawImage(land,0,0);
@@ -177,4 +177,4 @@ function render(t){const g=ctx,night=phase==='night';t=((t%T)+T)%T;const u=t/T;g
   stork(g,x,y,f,t<2.95,tilt)}
  if(drops.length){const len=o.sky==='drizzle'?17:o.sky==='storm'?52:36,slant=o.sky==='storm'?.34:.16;g.strokeStyle=night?'rgba(190,210,245,.45)':'rgba(240,248,255,.6)';for(const w of[1.6,3]){g.lineWidth=w;g.beginPath();for(const[x,p,n,z]of drops)if((z>.75)===(w>2)){const y=470+((p+u*n)%1)*690,X=x-(y-470)*slant-60;g.moveTo(X,y);g.lineTo(X-len*z*slant,y+len*z)}g.stroke()}}
  g.drawImage(words,0,0)}
-return{W,H,T,STILL:1.75,init(c){ctx=c.getContext('2d')},set(options){o=options;build()},retext(){text()},render,label:()=>[o.when,o.title,o.facts,o.rice,o.era].map(s=>s.replace(/\.$/,'')).join('. ')+'. A stork flies over the rice paddies and leaves a baby in a basket beside a nipa hut.'}})();
+return{W,H,T,top:()=>(grey?DULL:SKY)[phase][0],STILL:1.75,init(c){ctx=c.getContext('2d')},set(options){o=options;build()},retext(){text()},render,label:()=>[o.when,o.title,o.facts,o.rice,o.era].map(s=>s.replace(/\.$/,'')).join('. ')+'. A stork flies over the rice paddies and leaves a baby in a basket beside a nipa hut.'}})();

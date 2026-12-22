@@ -65,7 +65,7 @@ footer{background:var(--field);color:#fff;padding:26px 18px}footer div{max-width
 <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), from ERA5 and ERA5-Land. These are modelled estimates for an area about 11 to 25 km wide, so a short local downpour may be missed.</p>
 <p>Rice seasons are typical for the Philippines and vary by region. Town list from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). Your birthday isn't stored. Your town and birth date are sent to Open-Meteo to look up the weather.</p>
 </div></footer>
-<script src="scene.js?v=2"></script>
+<script src="scene.js?v=3"></script>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$("card");
@@ -168,20 +168,36 @@ $('form').onsubmit=async e=>{e.preventDefault();clearTimeout(timer);
 // The picture and video are made in advance: phones only open the share menu straight after a tap.
 let pic=null,vid=null,job=0;
 const phone=matchMedia('(pointer:coarse)').matches,wait=ms=>new Promise(r=>setTimeout(r,ms));
-const VT=self.MediaRecorder&&cv.captureStream?['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1.42E01F','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t)):null;
+// Video: 1080 x 1920 upright, H.264, 30 frames a second, with the index at the front, as Instagram, Facebook and TikTok want.
+// The card sits in the middle; its own sky and dark green carry on above and below it.
+const VW=1080,VH=1920,FPS=30,TOP=285;
+const VT=self.MediaRecorder&&cv.captureStream?['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1.42E028','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t)):null;
+const film=(()=>{let a,b,x,y;return t=>{if(!a){a=document.createElement('canvas');a.width=VW;a.height=VH;x=a.getContext('2d',{alpha:false});b=document.createElement('canvas');b.width=Scene.W;b.height=Scene.H;y=b.getContext('2d')}
+ Scene.render(t,y);x.fillStyle=Scene.top();x.fillRect(0,0,VW,TOP+2);x.fillStyle='#17301c';x.fillRect(0,TOP+Scene.H-2,VW,VH);x.drawImage(b,0,TOP);return a}})();
+async function encoder(){if(!self.VideoEncoder)return null;for(const codec of['avc1.640028','avc1.4d0028','avc1.42e028']){const c={codec,width:VW,height:VH,bitrate:8e6,framerate:FPS,avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(c)).supported)return c}catch{}}return null}
+async function encode(cfg,my,say){ // frame by frame, so it is smooth even on a slow phone
+ const {Muxer,ArrayBufferTarget}=await import('./mp4-muxer.mjs'),target=new ArrayBufferTarget();
+ const mux=new Muxer({target,fastStart:'in-memory',video:{codec:'avc',width:VW,height:VH,frameRate:FPS}});let bad=null;
+ const enc=new VideoEncoder({output:(k,m)=>mux.addVideoChunk(k,m),error:e=>{bad=e}});enc.configure(cfg);const n=Scene.T*FPS;busy=true;
+ try{for(let i=0;i<n;i++){if(bad)throw bad;if(my!==job){enc.close();return null}
+   const f=new VideoFrame(film(i/FPS),{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(f,{keyFrame:i%FPS===0});f.close();
+   if(i%6===0){say(Math.round(i/n*100));await wait(0)}while(enc.encodeQueueSize>6&&!bad)await wait(5)}
+  await enc.flush();if(bad)throw bad;enc.close();mux.finalize()}finally{busy=false}
+ return new File([target.buffer],'my-birth-weather.mp4',{type:'video/mp4'})}
 function still(){const t=clock;Scene.render(Scene.STILL);return new Promise(r=>cv.toBlob(b=>r(new File([b],'my-birth-weather.png',{type:'image/png'})),'image/png')).finally(()=>Scene.render(t))}
-async function record(my){ // plays the loop once while the browser films it
- const parts=[],st=cv.captureStream(30),rec=new MediaRecorder(st,{mimeType:VT,videoBitsPerSecond:7e6});
+async function record(my){ // backup: plays the loop once while the browser films it
+ const parts=[],st=film(0).captureStream(FPS),rec=new MediaRecorder(st,{mimeType:VT,videoBitsPerSecond:7e6});
  rec.ondataavailable=e=>e.data.size&&parts.push(e.data);const done=new Promise((r,x)=>{rec.onstop=r;rec.onerror=x});
- busy=true;try{Scene.render(0);rec.start();const t0=performance.now();
-  await new Promise(r=>{const f=()=>{const t=(performance.now()-t0)/1000;if(t>=Scene.T||my!==job)return r();Scene.render(t);requestAnimationFrame(f)};f()});rec.stop();await done}
+ busy=true;try{rec.start();const t0=performance.now();
+  await new Promise(r=>{const f=()=>{const t=(performance.now()-t0)/1000;if(t>=Scene.T||my!==job)return r();film(t);requestAnimationFrame(f)};f()});rec.stop();await done}
  finally{busy=false;clock=0;st.getTracks().forEach(t=>t.stop())}
  return new File(parts,'my-birth-weather.mp4',{type:'video/mp4'})}
 const canShare=f=>{try{return phone&&!!f&&!!navigator.canShare?.({files:[f]})}catch{return false}};
 const best=()=>vid||pic;
-async function ready(){const my=++job,where=$('cap').textContent;pic=vid=null;$('acts').inert=true;$('acts').style.opacity=.5;$('video').hidden=!VT;$('video').parentNode.style.gridTemplateColumns=VT?'':'minmax(0,1fr)';
+async function ready(){const my=++job,where=$('cap').textContent;pic=vid=null;$('acts').inert=true;$('acts').style.opacity=.5;$('video').hidden=false;$('video').parentNode.style.gridTemplateColumns='';
  pic=await still();if(my!==job)return;
- if(VT){$('cap').textContent=where+' Making your video, about 7 seconds. Keep this page open.';try{const v=await record(my);if(my!==job)return;if(v.size>2e4)vid=v}catch{}if(my!==job)return}
+ const say=p=>{$('cap').textContent=`${where} Making your video: ${p}%. Keep this page open.`};say(0);
+ for(const make of[async()=>{const c=await encoder();return c&&encode(c,my,say)},async()=>VT&&(say(50),record(my))]){try{const v=await make();if(my!==job)return;if(v&&v.size>2e4){vid=v;break}}catch(e){console.warn('Video:',e)}if(my!==job)return}
  if(!vid){$('video').hidden=true;$('video').parentNode.style.gridTemplateColumns='minmax(0,1fr)'}
  const ok=canShare(best()),what=vid?'video':'picture';$('share').hidden=!ok;$('apps').hidden=ok;$('acts').inert=false;$('acts').style.opacity='';
  $('cap').textContent=where+(ok?` Tap Share, then pick Instagram or Facebook. The caption gets copied too, ready to paste.`:` The Instagram and Facebook buttons save the ${what} and copy the caption, then open the site.`)}
