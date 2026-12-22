@@ -28,7 +28,8 @@ button:disabled{opacity:.6;cursor:wait}
 #acts>*{margin-top:10px}
 #msg{min-height:26px;margin:12px 0 0;font-weight:600}
 figure{margin:0}canvas{display:block;width:100%;height:auto;border-radius:18px}
-#stage{position:relative}#play{position:absolute;right:12px;bottom:calc(16.3% + 12px);width:auto;min-height:44px;padding:4px 14px;font-size:15px;background:#17301ccc;color:#fff;border-color:#fff8}
+#stage{position:relative}#play{position:absolute;right:12px;bottom:calc(19.3% + 12px);width:auto;min-height:44px;padding:4px 14px;font-size:15px;background:#17301ccc;color:#fff;border-color:#fff8}
+#note{font-size:15px;margin:0 0 10px;max-width:none}#note:empty{display:none}
 figcaption{font-size:15px;margin:10px 0}
 footer{background:var(--field);color:#fff;padding:26px 18px}footer div{max-width:1044px;margin:auto;font-size:15px}footer p{max-width:80ch;margin:0 0 8px}footer a{color:#fff}
 @media(max-width:720px){main{grid-template-columns:minmax(0,1fr)}}
@@ -53,6 +54,7 @@ footer{background:var(--field);color:#fff;padding:26px 18px}footer div{max-width
 <figure>
 <div id="stage"><canvas id="card" width="1080" height="1350" role="img"></canvas><button id="play">Pause</button></div>
 <figcaption id="cap">This is an example card, not real weather.</figcaption>
+<p id="note"></p>
 <div id="acts" hidden>
 <button id="share" hidden>Share to Instagram or Facebook</button>
 <div class="two" id="apps"><a id="ig" href="https://www.instagram.com/" target="_blank" rel="noopener">Save and open Instagram</a><a id="fb" href="https://www.facebook.com/" target="_blank" rel="noopener">Save and open Facebook</a></div>
@@ -63,9 +65,10 @@ footer{background:var(--field);color:#fff;padding:26px 18px}footer div{max-width
 </main>
 <footer><div>
 <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), from ERA5 and ERA5-Land. These are modelled estimates for an area about 11 to 25 km wide, so a short local downpour may be missed.</p>
+<p>Rice yields are from the <a href="https://openstat.psa.gov.ph/">Philippine Statistics Authority</a>, from 1987. Each harvest is compared with the same half-year in the five years before and after. The <a href="https://github.com/jordbps/jordbps.github.io/tree/main/birth-weather">data and method</a> are on GitHub.</p>
 <p>Rice seasons are typical for the Philippines and vary by region. Town list from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). Your birthday isn't stored. Your town and birth date are sent to Open-Meteo to look up the weather.</p>
 </div></footer>
-<script src="scene.js?v=3"></script>
+<script src="scene.js?v=4"></script>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$("card");
@@ -140,6 +143,21 @@ $('places').onmousedown=e=>e.preventDefault();
 $('town').onkeydown=e=>{if($('places').hidden)return;if(e.key==='ArrowDown'){e.preventDefault();move(act+1)}else if(e.key==='ArrowUp'){e.preventDefault();move(act<0?-1:act-1)}else if(e.key==='Enter'){e.preventDefault();pick(opts[Math.max(act,0)])}else if(e.key==='Escape')close()};
 $('part').onchange=()=>{$('timeBox').hidden=$('part').value!=='exact'};
 
+// ---------- harvest ----------
+// Yields by province and half-year, from data/yield.json. See README.md for how a harvest is judged.
+let yields=null;const loadYields=()=>yields??=fetch('data/yield.json?v=1').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(()=>{yields=null;return null});loadYields();
+async function harvest(p,d){const D=await loadYields();if(!D)return null;
+ const y=+d.slice(0,4),half=+d.slice(5,7)>6?1:0,own=/^Davao( City)?$/.test(p.name)?'Davao City':p.name;
+ for(const place of[own==='Davao City'||own==='Zamboanga City'?own:null,p.prov==='Metro Manila'?'Philippines':p.prov]){
+  const s=place&&D.places[place];if(!s)continue;const at=Y=>s[(Y-D.first)*2+half],v=at(y),near=[];
+  for(let k=1;k<=5;k++)for(const Y of[y-k,y+k])if(Y>=D.first&&at(Y)!=null)near.push(at(Y));
+  if(v==null||near.length<5)continue;
+  const avg=near.reduce((a,b)=>a+b,0)/near.length,pc=Math.round((v/avg-1)*100),n=Math.abs(pc),word=n<3?'about average':(n>10?'very ':'')+(pc>0?'good':'poor');
+  const who=place==='Philippines'?"The Philippines'":place+(place.endsWith('s')?"'":"'s"),when=(half?'July to December ':'January to June ')+y;
+  return{text:`${who} rice harvest that half-year was ${word}: ${v.toFixed(1)} tonnes a hectare, `+(n===0?'level with':`${n}% ${pc>0?'above':'below'}`)+` the ${near.length}-year average.`,
+   note:`Rice yield for ${when}: ${v.toFixed(2)} tonnes a hectare in ${place==='Philippines'?'the Philippines as a whole':place}. The average for the same months in the ${near.length} nearest years was ${avg.toFixed(2)}.`}}
+ return y<D.first?{note:`Rice yield records by province start in ${D.first}, so this card has no harvest result.`}:null}
+
 // ---------- weather ----------
 $('form').onsubmit=async e=>{e.preventDefault();clearTimeout(timer);
  if(!place){$('town').focus();suggest();$('msg').textContent='Choose your town from the list.';return}
@@ -158,9 +176,10 @@ $('form').onsubmit=async e=>{e.preventDefault();clearTimeout(timer);
   const lo=Math.round(Math.min(...T)),hi=Math.round(Math.max(...T)),mm=x.rain<.1?'no rain':x.rain.toFixed(1)+' mm of rain';
   const [Y,M,D]=d.split('-').map(Number),nice=new Date(Y,M-1,D).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const tm=exact?new Date(2000,0,1,...$('time').value.split(':')).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
+  const crop=await harvest(p,d);
   current={seed:Y*372+M*31+D,sky,hour,stage:RICE[M-1][0],when:nice+(tm?', '+tm:''),title:`I was born on a ${word} ${noun} in ${p.name}`,
-   facts:`${lo===hi?lo+'°C':lo+' to '+hi+'°C'}, ${mm}${exact?' that hour':''}`,rice:RICE[M-1][1],era:era(d)};
-  draw(current);caption=`${current.title}! ${current.facts}. ${current.rice} ${current.era} What was the weather when you were born?`;
+   facts:`${lo===hi?lo+'°C':lo+' to '+hi+'°C'}, ${mm}${exact?' that hour':''}`,rice:RICE[M-1][1],harvest:crop?.text,era:era(d)};$('note').textContent=crop?.note||'';
+  draw(current);caption=`${current.title}! ${current.facts}. ${current.rice} ${current.harvest?current.harvest+' ':''}${current.era} What was the weather when you were born?`;
   $('cap').textContent=full(p)+'.';ready();$('acts').hidden=false;$('msg').textContent='';
   if(innerWidth<=720)cv.scrollIntoView({block:'start'});
  }catch(err){$('msg').textContent=err.message==='no data'?'There is no weather record for that date. Try another.':err instanceof TypeError?(self!==top||location.protocol!=='https:'?"This preview can't reach the weather service. Open the page in Chrome, Edge or Safari instead.":"Couldn't reach the weather service. Check your internet, or turn off any ad blocker for this page."):'The weather service answered with an error: '+err.message+'. Try again in a minute.'}

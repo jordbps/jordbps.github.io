@@ -1,7 +1,7 @@
 // Draws the birth card as a seamless 7-second loop.
 // Scene.set(options) prepares a card, Scene.render(t) draws the moment t (0 to Scene.T seconds).
 const Scene=(()=>{
-const W=1080,H=1350,T=7,HZ=770,FLOOR=1130,VX=540,TAU=Math.PI*2;
+const W=1080,H=1350,T=7,HZ=770,FLOOR=1090,VX=540,TAU=Math.PI*2;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
 const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 const ease=p=>p<.5?2*p*p:1-(-2*p+2)**2/2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -116,9 +116,9 @@ function text(){let g;[words,g]=mk(W,H);
  g.fillStyle='#fff';g.shadowColor='rgba(8,25,50,.55)';g.shadowBlur=14;g.font='700 38px Figtree,sans-serif';wrap(o.when,60,92,960,46);
  let size=92;do{size-=4;g.font=`400 ${size}px "Lilita One",Figtree,sans-serif`}while(size>52&&lines(o.title)>3);
  const y=wrap(o.title,60,125+size,960,size*1.04);g.font='700 40px Figtree,sans-serif';wrap(o.facts,60,Math.min(y+8,500),960,48);
- g.shadowBlur=0;g.shadowColor='transparent';g.fillStyle='#17301c';g.fillRect(0,FLOOR,W,220);g.fillStyle='#ffd23f';g.font='700 36px Figtree,sans-serif';
- const y2=wrap(o.rice,60,1188,960,44);g.fillStyle='#fff';g.font='600 32px Figtree,sans-serif';wrap(o.era,60,y2+4,960,40);
- g.font='400 23px Figtree,sans-serif';g.fillText('Weather estimate: Open-Meteo.com, ERA5',60,1330)}
+ g.shadowBlur=0;g.shadowColor='transparent';g.fillStyle='#17301c';g.fillRect(0,FLOOR,W,H-FLOOR);g.fillStyle='#ffd23f';g.font='700 36px Figtree,sans-serif';
+ let y2=wrap(o.rice,60,o.harvest?1142:1160,960,44)+3;g.fillStyle='#fff';g.font='600 32px Figtree,sans-serif';if(o.harvest)y2=wrap(o.harvest,60,y2,960,40)+3;wrap(o.era,60,y2,960,40);
+ g.font='400 23px Figtree,sans-serif';g.fillText(o.harvest?'Weather estimate: Open-Meteo.com, ERA5. Harvest: Philippine Statistics Authority':'Weather estimate: Open-Meteo.com, ERA5',60,1330)}
 
 // ---------- stork and baby ----------
 function face(g,x,y,s,happy){g.fillStyle='#d99f6c';g.beginPath();g.arc(x,y,s,0,TAU);g.fill();g.fillStyle='#2b1b12';g.beginPath();g.arc(x,y-s*.12,s*.98,Math.PI*1.12,Math.PI*1.88);g.quadraticCurveTo(x,y-s*.45,x-s*.9,y-s*.45);g.fill();
@@ -177,4 +177,4 @@ function render(t,g=ctx){const night=phase==='night';t=((t%T)+T)%T;const u=t/T;g
   stork(g,x,y,f,t<2.95,tilt)}
  if(drops.length){const len=o.sky==='drizzle'?17:o.sky==='storm'?52:36,slant=o.sky==='storm'?.34:.16;g.strokeStyle=night?'rgba(190,210,245,.45)':'rgba(240,248,255,.6)';for(const w of[1.6,3]){g.lineWidth=w;g.beginPath();for(const[x,p,n,z]of drops)if((z>.75)===(w>2)){const y=470+((p+u*n)%1)*690,X=x-(y-470)*slant-60;g.moveTo(X,y);g.lineTo(X-len*z*slant,y+len*z)}g.stroke()}}
  g.drawImage(words,0,0)}
-return{W,H,T,top:()=>(grey?DULL:SKY)[phase][0],STILL:1.75,init(c){ctx=c.getContext('2d')},set(options){o=options;build()},retext(){text()},render,label:()=>[o.when,o.title,o.facts,o.rice,o.era].map(s=>s.replace(/\.$/,'')).join('. ')+'. A stork flies over the rice paddies and leaves a baby in a basket beside a nipa hut.'}})();
+return{W,H,T,top:()=>(grey?DULL:SKY)[phase][0],STILL:1.75,init(c){ctx=c.getContext('2d')},set(options){o=options;build()},retext(){text()},render,label:()=>[o.when,o.title,o.facts,o.rice,o.harvest,o.era].filter(Boolean).map(s=>s.replace(/\.$/,'')).join('. ')+'. A stork flies over the rice paddies and leaves a baby in a basket beside a nipa hut.'}})();
