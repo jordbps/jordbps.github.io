@@ -1,6 +1,6 @@
 // Draws the birth card as a seamless 7-second loop.
-// Scene.set(options) prepares a card, Scene.render(t) draws the moment t (0 to Scene.T seconds).
-const Scene=(()=>{
+// set(options) prepares a card, render(t) draws the moment t (0 to T seconds). makeScene() gives a separate scene, so two can run side by side.
+const makeScene=()=>{
 const W=1080,H=1350,T=7,HZ=770,FLOOR=1050,VX=540,TAU=Math.PI*2;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
 const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
@@ -31,9 +31,9 @@ function clump(stage,seed,sway){
 
 // ---------- scenery ----------
 function cloudSprite(seed,light,shade){const[c,g]=mk(420,220),r=rnd(seed);
- const puff=(x,y,s,col)=>{const k=g.createRadialGradient(x-s*.25,y-s*.35,s*.1,x,y,s);k.addColorStop(0,light);k.addColorStop(.78,col);k.addColorStop(1,col+'00');g.fillStyle=k;g.beginPath();g.arc(x,y,s,0,TAU);g.fill()};
- for(let i=0;i<13;i++){const p=i/12;puff(60+p*300,152-Math.sin(p*Math.PI)*34+r()*14,34+r()*16,shade)}
- for(let i=0;i<15;i++){const p=r();puff(80+p*260,132-Math.sin(p*Math.PI)*(38+r()*32),30+r()*30,light)}
+ const puff=(x,y,s,col,inner)=>{const k=g.createRadialGradient(x-s*.25,y-s*.35,s*.1,x,y,s);k.addColorStop(0,inner);k.addColorStop(.6,col);k.addColorStop(1,col+'00');g.fillStyle=k;g.beginPath();g.arc(x,y,s,0,TAU);g.fill()};
+ for(let i=0;i<13;i++){const p=i/12;puff(60+p*300,152-Math.sin(p*Math.PI)*34+r()*14,34+r()*16,shade,shade)}
+ for(let i=0;i<15;i++){const p=r();puff(80+p*260,132-Math.sin(p*Math.PI)*(38+r()*32),30+r()*30,light,light)}
  return c}
 function ridge(g,base,amp,f,p,top,bottom,rough){const k=g.createLinearGradient(0,base-amp*1.4,0,HZ+10);k.addColorStop(0,top);k.addColorStop(1,bottom);g.fillStyle=k;g.beginPath();g.moveTo(0,HZ+12);
  for(let x=0;x<=W;x+=6)g.lineTo(x,base-Math.sin(x/f+p)*amp-Math.sin(x/f*2.7+p*2)*amp*.28-Math.sin(x/19+p)*rough-Math.sin(x/7.3)*rough*.5);g.lineTo(W,HZ+12);g.fill()}
@@ -107,19 +107,27 @@ function build(){
  clouds=[];const n=o.sky==='clear'?0:o.sky==='partly'?3:9;const C=[cloudSprite(5,L,D),cloudSprite(23,L,D),cloudSprite(61,L,D)];
  for(let i=0;i<n;i++)clouds.push({c:C[i%3],x:n===3?[90,560,840][i]:i*132-150+R()*60,y:n===3?[520,575,500][i]:455+R()*95,s:n===3?[.95,.6,.8][i]:1.05+R()*.4,a:14+R()*16,p:R()*TAU});
  drops=[];const cnt={storm:300,rain:170,drizzle:70}[o.sky]||0;for(let i=0;i<cnt;i++)drops.push([R()*1400,R(),8+(R()*4|0),.5+R()*.5]);
- text()}
+ if(!o.bare)text()}
 
 // ---------- words ----------
 function text(){let g;[words,g]=mk(W,H);
  const wrap=(t,x,y,w,lh)=>{let l='';for(const word of t.split(' ')){const n=l?l+' '+word:word;if(l&&g.measureText(n).width>w){g.fillText(l,x,y);y+=lh;l=word}else l=n}g.fillText(l,x,y);return y+lh};
  const lines=t=>{let k=1,l='';for(const w of t.split(' ')){const m=l?l+' '+w:w;if(l&&g.measureText(m).width>960){k++;l=w}else l=m}return k};
  g.fillStyle='#fff';g.shadowColor='rgba(8,25,50,.55)';g.shadowBlur=14;g.font='700 38px Figtree,sans-serif';wrap(o.when,60,92,960,46);
- let size=92;do{size-=4;g.font=`400 ${size}px "Lilita One",Figtree,sans-serif`}while(size>52&&lines(o.title)>3);
- const y=wrap(o.title,60,125+size,960,size*1.04);g.font='700 40px Figtree,sans-serif';wrap(o.facts,60,Math.min(y+8,500),960,48);
+ let size=92;do{size-=4;g.font=`400 ${size}px "Lilita One",Figtree,sans-serif`}while((size>70&&lines(o.title)>2)||(size>52&&lines(o.title)>3));
+ const y=wrap(o.title,60,125+size,960,size*1.04);g.font='700 40px Figtree,sans-serif';const fy=Math.min(y+4,480);wrap(o.facts,60,fy,960,48);
+ g.shadowBlur=0;g.shadowColor='transparent';if(o.warm)thenNow(g,o.warm,60,fy+22);
  g.shadowBlur=0;g.shadowColor='transparent';g.fillStyle='#17301c';g.fillRect(0,FLOOR,W,H-FLOOR);const fit=(t,x,y,w,px,face)=>{do g.font=face.replace('#',px--);while(g.measureText(t).width>w&&px>18);g.fillText(t,x,y)};
  g.fillStyle='#ffd23f';fit(o.rice,60,1106,960,38,'700 #px Figtree,sans-serif');
  if(o.harvest)chart(g,o.harvest,fit);else{g.fillStyle='#fff';g.font='600 36px Figtree,sans-serif';wrap(o.era,60,1172,960,46)}
- g.fillStyle='#b9cdbb';g.font='400 22px Figtree,sans-serif';g.fillText('Sources: Open-Meteo'+(o.harvest?', PSA':'')+(o.calendar?', IRRI RiceAtlas':''),60,1332)}
+ g.fillStyle='#b9cdbb';g.font='400 22px Figtree,sans-serif';g.fillText('Sources: Open-Meteo'+(o.warm?', World Bank':'')+(o.harvest?', PSA':'')+(o.calendar?', IRRI RiceAtlas':''),60,1332)}
+// Then and now: the usual temperature of the birth month around the birth year, and lately
+function thenNow(g,w,x,y){const f=(t,X,Y,font,col)=>{g.font=font;g.fillStyle=col;g.fillText(t,X,Y);return X+g.measureText(t).width},big='700 38px Figtree,sans-serif',small='400 23px Figtree,sans-serif';
+ g.fillStyle='rgba(12,28,48,.62)';g.beginPath();g.roundRect(x,y,590,104,18);g.fill();
+ f(w.a,x+24,y+34,small,'#d5e2ec');f(w.then.toFixed(1)+'°',x+24,y+78,big,'#fff');
+ g.strokeStyle='#d5e2ec';g.lineWidth=4;g.beginPath();g.moveTo(x+134,y+64);g.lineTo(x+186,y+64);g.moveTo(x+173,y+53);g.lineTo(x+187,y+64);g.lineTo(x+173,y+75);g.stroke();
+ f(w.b,x+214,y+34,small,'#d5e2ec');f(w.now.toFixed(1)+'°',x+214,y+78,big,'#fff');
+ f(w.month,x+356,y+34,small,'#d5e2ec');f((w.diff<0?'−':'+')+Math.abs(w.diff).toFixed(1)+'°C',x+356,y+82,'400 48px "Lilita One",Figtree,sans-serif','#ffd23f')}
 // Harvest chart: one bar per year, the birth year in yellow, a dashed line at the average of the others
 function chart(g,h,fit){const n=Math.abs(h.pc),x0=476,x1=918,base=1272,top=1168,max=Math.max(h.avg,...h.bars.map(b=>b[1]||0)),Y=v=>base-(base-top)*v/max,step=(x1-x0)/h.bars.length;
  g.fillStyle='#fff';fit(n<3?'Average':`${n}% ${h.pc>0?'above':'below'}`,60,1192,380,72,'400 #px "Lilita One",Figtree,sans-serif');
@@ -186,5 +194,6 @@ function render(t,g=ctx){const night=phase==='night';t=((t%T)+T)%T;const u=t/T;g
   else{const p=(t-3.2)/2.1;x=hx-(hx+260)*p**1.5;y=hy-340*(1-(1-p)**2)+f*7;tilt=.2*Math.sin(p*Math.PI)}
   stork(g,x,y,f,t<2.95,tilt)}
  if(drops.length){const len=o.sky==='drizzle'?17:o.sky==='storm'?52:36,slant=o.sky==='storm'?.34:.16;g.strokeStyle=night?'rgba(190,210,245,.45)':'rgba(240,248,255,.6)';for(const w of[1.6,3]){g.lineWidth=w;g.beginPath();for(const[x,p,n,z]of drops)if((z>.75)===(w>2)){const y=470+((p+u*n)%1)*690,X=x-(y-470)*slant-60;g.moveTo(X,y);g.lineTo(X-len*z*slant,y+len*z)}g.stroke()}}
- g.drawImage(words,0,0)}
-return{W,H,T,top:()=>(grey?DULL:SKY)[phase][0],STILL:1.75,init(c){ctx=c.getContext('2d')},set(options){o=options;build()},retext(){text()},render,label:()=>[o.when,o.title,o.facts,o.rice,o.harvest?o.harvest.text:o.era].filter(Boolean).map(s=>s.replace(/\.$/,'')).join('. ')+'. A stork flies over the rice paddies and leaves a baby in a basket beside a nipa hut.'}})();
+ if(!o.bare)g.drawImage(words,0,0)}
+return{W,H,T,top:()=>(grey?DULL:SKY)[phase][0],STILL:1.75,init(c){ctx=c.getContext('2d')},set(options){o=options;build()},retext(){text()},render,label:()=>[o.when,o.title,o.facts,o.rice,o.harvest?o.harvest.text:o.era].filter(Boolean).map(s=>s.replace(/\.$/,'')).join('. ')+(o.warm?`. ${o.warm.text}`:'')+'. A stork flies over the rice paddies and leaves a baby in a basket beside a nipa hut.'}};
+const Scene=makeScene();

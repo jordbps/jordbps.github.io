@@ -7,6 +7,7 @@ Live at https://jordbps.github.io/birth-weather/
 |---|---|
 | `index.html` | The page, the town list and the weather lookup |
 | `scene.js` | Draws the animated card |
+| `duel.js` | Draws the two-person contest |
 | `gifenc.esm.js`, `mp4-muxer.mjs` | Make the GIF and the video (MIT licence) |
 | `data/psa-palay-*.csv` | Original tables from PSA, downloaded 22 December 2026 |
 | `data/yield.json` | Yield by province and half-year, made by `data/build_yield.py` |
@@ -15,6 +16,7 @@ Live at https://jordbps.github.io/birth-weather/
 
 ## Sources
 - **Weather:** Open-Meteo.com archive (ERA5 and ERA5-Land), CC BY 4.0. Free for non-commercial use.
+- **Then and now:** World Bank Climate Change Knowledge Portal, ERA5 0.25-degree monthly temperature by region, 1950 to 2025. https://doi.org/10.57966/128g-6s70. Read live by the page; it isn't stored here.
 - **Towns:** GeoNames, CC BY 4.0, with some cities added by hand.
 - **Rice yields:** Philippine Statistics Authority, OpenSTAT: *Palay and Corn: Volume of Production* (0012E4EVCP0) and *Area Harvested* (0022E4EAHC0), 1987 to 2026. The latest figures may be preliminary.
 - **Rice calendar:** Laborte, A.G. et al. (2017). RiceAtlas, a spatial database of global rice calendars and production. *Scientific Data* 4:170074. https://doi.org/10.1038/sdata.2017.74. Data: https://doi.org/10.7910/DVN/JE6R2R
@@ -29,3 +31,7 @@ The yield for the half-year of birth is compared with the average for the same h
 Yields have risen steadily, so comparing only with earlier years would make almost every harvest look good.
 The card shows one bar per year, with the birth year in yellow and a dashed line at the average of the other years. Within 3% is called "average".
 Fewer than five years to compare: no verdict. Metro Manila uses the national figure.
+
+## Then and now
+The average temperature of the birth month across the region, for ten years around the birth (five before, the birth year and four after), against 2016 to 2025.
+Ten-year averages are used because single years swing with El Niño and La Niña. Births before 1950 or after 2011 don't get this.
