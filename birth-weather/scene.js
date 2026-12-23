@@ -205,7 +205,7 @@ function render(t,g=ctx){const night=phase==='night';t=((t%T)+T)%T;const u=t/T;g
  if(t<5.3){let x,y,tilt=0,f=Math.sin(t*TAU*1.5);
   if(t<2.6){const p=t/2.6,q=1-(1-p)**1.7;x=1290+(hx-1290)*q;y=520+(hy-520)*ease(p)+f*7;tilt=-.12*Math.sin(p*Math.PI)}
   else if(t<3.2){x=hx;y=hy+Math.sin((t-2.6)/.6*Math.PI)*8;f=Math.sin(t*TAU*2.4)*.8+.15}
-  else{const p=(t-3.2)/2.1;x=hx-(hx+260)*p**1.5;y=hy-340*(1-(1-p)**2)+f*7;tilt=.2*Math.sin(p*Math.PI)}
+  else{const p=(t-3.2)/2.1;x=hx-(hx+260)*p**1.5;y=hy-(o.climate&&!o.bare?95:340)*(1-(1-p)**2)+f*7;tilt=.2*Math.sin(p*Math.PI)}
   stork(g,x,y,f,t<2.95,tilt)}
  if(drops.length){const len=o.sky==='drizzle'?17:o.sky==='storm'?52:36,slant=o.sky==='storm'?.34:.16;g.strokeStyle=night?'rgba(190,210,245,.45)':'rgba(240,248,255,.6)';for(const w of[1.6,3]){g.lineWidth=w;g.beginPath();for(const[x,p,n,z]of drops)if((z>.75)===(w>2)){const y=470+((p+u*n)%1)*690,X=x-(y-470)*slant-60;g.moveTo(X,y);g.lineTo(X-len*z*slant,y+len*z)}g.stroke()}}
  if(!o.bare){g.drawImage(words,0,0);if(o.climate)gauges(g,o.climate,t)}}

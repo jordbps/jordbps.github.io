@@ -89,7 +89,7 @@ footer{background:var(--field);color:#fff;padding:26px 18px}footer div{max-width
 <p><b>Towns:</b> <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). <a href="https://github.com/jordbps/jordbps.github.io/tree/main/birth-weather">Data and method on GitHub</a>.</p>
 </details>
 </div></footer>
-<script src="scene.js?v=8"></script>
+<script src="scene.js?v=9"></script>
 <script src="duel.js?v=2"></script>
 <script>
 {
@@ -165,7 +165,7 @@ const years={};async function climate(p,d){const id=Object.keys(REGION).find(k=>
  const D=await years[id];if(!D)return null;const at=(s,Y)=>s[Y+'-07'],mean=s=>{let a=0;for(let Y=2015;Y<=2024;Y++)a+=at(s,Y);return a/10},one=v=>Math.round(v*10)/10,ten=v=>Math.round(v/10)*10;
  const t0=one(at(D.t,y)),t1=one(mean(D.t)),r0=ten(at(D.r,y)),r1=ten(mean(D.r));if(![t0,t1,r0,r1].every(Number.isFinite)||!r0)return null;
  const diff=one(t1-t0),place=REGNAME[id].replace(/^the /,''),pc=Math.round((r1/r0-1)*100);
- return{year:y,place,t0,t1,r0,r1,diff,text:`${place} is now ${Math.abs(diff).toFixed(1)}°C ${diff<0?'cooler':'warmer'} and ${Math.abs(pc)}% ${pc<0?'drier':'wetter'} than in ${y}`,
+ return{year:y,place,t0,t1,r0,r1,diff,text:`Compared with ${y}, ${place} is now ${diff?Math.abs(diff).toFixed(1)+'°C '+(diff<0?'cooler':'warmer'):'just as warm'} and ${pc?Math.abs(pc)+'% '+(pc<0?'drier':'wetter'):'just as wet'}`,
   note:`${place} in ${y}: ${t0.toFixed(1)}°C on average and ${r0.toLocaleString('en-US')} mm of rain. “Now” is the 2015 to 2024 average: ${t1.toFixed(1)}°C and ${r1.toLocaleString('en-US')} mm.`}}
 
 // ---------- growth stage ----------
