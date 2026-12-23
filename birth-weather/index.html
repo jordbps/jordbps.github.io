@@ -171,7 +171,7 @@ const REGNAME=['','Bangsamoro','the Cordilleras','Metro Manila','Western Visayas
 const heat={};async function warming(p,d){const id=Object.keys(REGION).find(k=>REGION[k].split(',').includes(p.prov)),y=+d.slice(0,4),m=d.slice(5,7);if(!id||y<1950||y>2011)return null;
  heat[id]??=(async()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const r=await fetch(`https://cckpapi.worldbank.org/cckp/v1/era5-x0.25_timeseries_tas_timeseries_monthly_1950-2025_mean_historical_era5_x0.25_mean/PHL.196${id}?_format=json`,{signal:c.signal});return(await r.json()).data['PHL.196'+id]}finally{clearTimeout(t)}})().catch(()=>{heat[id]=null;return null});
  const D=await heat[id];if(!D)return null;const mean=a=>{let s=0;for(let k=a;k<a+10;k++){const v=D[k+'-'+m];if(typeof v!=='number')return null;s+=v}return s/10};
- const a=Math.max(1950,y-5),then=mean(a),now=mean(2016);if(then==null||now==null)return null;
+ const a=Math.max(1950,y-5),r1=v=>v==null?null:Math.round(v*10)/10,then=r1(mean(a)),now=r1(mean(2016));if(then==null||now==null)return null; // rounded first, so the sum on the card adds up
  const month=new Date(2001,m-1,1).toLocaleDateString('en-GB',{month:'long'}),diff=Math.round((now-then)*10)/10,where=REGNAME[id];
  return{a:`${a}–${String(a+9).slice(2)}`,b:'2016–25',then,now,diff,month,text:`${month} in ${where} is now ${Math.abs(diff).toFixed(1)}°C ${diff<0?'cooler':'warmer'} than around when I was born`,
   note:`Average ${month} temperature across ${where}: ${then.toFixed(1)}°C in ${a} to ${a+9}, ${now.toFixed(1)}°C in 2016 to 2025.`}}
