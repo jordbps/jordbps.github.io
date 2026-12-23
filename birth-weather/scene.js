@@ -116,18 +116,32 @@ function text(){let g;[words,g]=mk(W,H);
  g.fillStyle='#fff';g.shadowColor='rgba(8,25,50,.55)';g.shadowBlur=14;g.font='700 38px Figtree,sans-serif';wrap(o.when,60,92,960,46);
  let size=92;do{size-=4;g.font=`400 ${size}px "Lilita One",Figtree,sans-serif`}while((size>70&&lines(o.title)>2)||(size>52&&lines(o.title)>3));
  const y=wrap(o.title,60,125+size,960,size*1.04);g.font='700 40px Figtree,sans-serif';const fy=Math.min(y+4,480);wrap(o.facts,60,fy,960,48);
- g.shadowBlur=0;g.shadowColor='transparent';if(o.warm)thenNow(g,o.warm,60,fy+22);
+ g.shadowBlur=0;g.shadowColor='transparent';if(o.climate)gaugeBox(g,o.climate,60,fy+22);
  g.shadowBlur=0;g.shadowColor='transparent';g.fillStyle='#17301c';g.fillRect(0,FLOOR,W,H-FLOOR);const fit=(t,x,y,w,px,face)=>{do g.font=face.replace('#',px--);while(g.measureText(t).width>w&&px>18);g.fillText(t,x,y)};
  g.fillStyle='#ffd23f';fit(o.rice,60,1106,960,38,'700 #px Figtree,sans-serif');
- if(o.harvest)chart(g,o.harvest,fit);else{g.fillStyle='#fff';g.font='600 36px Figtree,sans-serif';wrap(o.era,60,1172,960,46)}
- g.fillStyle='#b9cdbb';g.font='400 22px Figtree,sans-serif';g.fillText('Sources: Open-Meteo'+(o.warm?', World Bank':'')+(o.harvest?', PSA':'')+(o.calendar?', IRRI RiceAtlas':''),60,1332)}
-// Then and now: the usual temperature of the birth month around the birth year, and lately
-function thenNow(g,w,x,y){const f=(t,X,Y,font,col)=>{g.font=font;g.fillStyle=col;g.fillText(t,X,Y);return X+g.measureText(t).width},big='700 38px Figtree,sans-serif',small='400 23px Figtree,sans-serif';
- g.fillStyle='rgba(12,28,48,.62)';g.beginPath();g.roundRect(x,y,590,104,18);g.fill();
- f(w.a,x+24,y+34,small,'#d5e2ec');f(w.then.toFixed(1)+'°',x+24,y+78,big,'#fff');
- g.strokeStyle='#d5e2ec';g.lineWidth=4;g.beginPath();g.moveTo(x+134,y+64);g.lineTo(x+186,y+64);g.moveTo(x+173,y+53);g.lineTo(x+187,y+64);g.lineTo(x+173,y+75);g.stroke();
- f(w.b,x+214,y+34,small,'#d5e2ec');f(w.now.toFixed(1)+'°',x+214,y+78,big,'#fff');
- f(w.month,x+356,y+34,small,'#d5e2ec');f((w.diff<0?'−':'+')+Math.abs(w.diff).toFixed(1)+'°C',x+356,y+82,'400 48px "Lilita One",Figtree,sans-serif','#ffd23f')}
+ if(o.harvest)chart(g,o.harvest,fit);else if(o.riceYear)riceYear(g,o.riceYear);
+ g.fillStyle='#b9cdbb';g.font='400 22px Figtree,sans-serif';g.fillText('Sources: Open-Meteo'+(o.climate?', CRU':'')+(o.harvest?', PSA':'')+(o.calendar?', IRRI RiceAtlas':''),60,1332)}
+// Thermometer and rain gauge: the birth year (white mark) against now (the fill, drawn moving in gauges())
+const TH={lo:c=>Math.min(c.t0,c.t1)-.7,hi:c=>Math.max(c.t0,c.t1)+.4},frac=(c,v)=>(v-TH.lo(c))/(TH.hi(c)-TH.lo(c)),wet1=c=>Math.max(c.r0,c.r1)*1.15;
+function gaugeBox(g,c,x,y){c.x=x;c.y=y;const small='400 23px Figtree,sans-serif',row='600 26px Figtree,sans-serif',put=(t,X,Y,f,col)=>{g.font=f;g.fillStyle=col;g.fillText(t,X,Y)};
+ g.fillStyle='rgba(12,28,48,.66)';g.beginPath();g.roundRect(x,y,650,196,18);g.fill();put(`${c.place}, whole year`,x+24,y+34,small,'#d5e2ec');
+ g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.roundRect(x+32,y+50,22,116,11);g.fill();g.beginPath();g.arc(x+43,y+164,19,0,TAU);g.fill();
+ g.beginPath();g.roundRect(x+346,y+52,48,128,[4,4,10,10]);g.fill();
+ const d=Math.round((c.t1-c.t0)*10)/10,q=Math.round((c.r1/c.r0-1)*100),sg=v=>v<0?'−':'+',big='400 44px "Lilita One",Figtree,sans-serif';
+ const col=(X,delta,a,b,tint)=>{put(delta,X,y+88,big,'#ffd23f');g.fillStyle='#fff';g.fillRect(X,y+118,18,4);put(a,X+28,y+128,row,'#fff');g.fillStyle=tint;g.beginPath();g.arc(X+9,y+155,9,0,TAU);g.fill();put(b,X+28,y+164,row,'#fff')};
+ col(x+86,sg(d)+Math.abs(d).toFixed(1)+'°C',`${c.year}: ${c.t0.toFixed(1)}°`,`now: ${c.t1.toFixed(1)}°`,'#ff5a4e');
+ col(x+416,sg(q)+Math.abs(q)+'% rain',`${c.year}: ${c.r0.toLocaleString('en-US')} mm`,`now: ${c.r1.toLocaleString('en-US')} mm`,'#5cc3ff')}
+function gauges(g,c,t){const {x,y}=c,p=ease(clamp((t-.4)/1.1,0,1))*clamp((T-t)/.3,0,1),mix=(a,b)=>a+(b-a)*p;
+ const bot=y+158,tall=100,ty=v=>bot-frac(c,v)*tall;g.fillStyle='#ff5a4e';g.beginPath();g.arc(x+43,y+164,14,0,TAU);g.fill();const l=ty(mix(c.t0,c.t1));g.beginPath();g.roundRect(x+37,l,12,y+160-l,6);g.fill();
+ const ry=v=>y+176-v/wet1(c)*120,w=ry(mix(c.r0,c.r1));g.fillStyle='#5cc3ff';g.beginPath();g.moveTo(x+350,w);for(let k=0;k<=40;k+=4)g.lineTo(x+350+k,w+Math.sin(k*.32+t/T*TAU*4)*2);g.lineTo(x+390,y+168);g.quadraticCurveTo(x+390,y+176,x+382,y+176);g.lineTo(x+358,y+176);g.quadraticCurveTo(x+350,y+176,x+350,y+168);g.fill();
+ g.fillStyle='#fff';g.fillRect(x+28,ty(c.t0)-2,30,4);g.fillRect(x+340,ry(c.r0)-2,60,4)}
+// Rice calendar, for births without harvest records: when each crop grows and is harvested, with the birthday marked
+function riceYear(g,c){const x0=60,w=960,X=d=>x0+(d-1)/365*w,rows=c.seasons.length,h=rows>2?30:38,gap=rows>2?8:12,y0=1146;
+ const bar=(a,b,y,col)=>{g.fillStyle=col;const part=(p,q)=>{g.beginPath();g.roundRect(X(p),y,X(q)-X(p),h,6);g.fill()};if(b>=a)part(a,b);else{part(a,366);part(1,b)}},wrapDay=d=>((d-1)%365+365)%365+1;
+ c.seasons.forEach((s,i)=>{const y=y0+i*(h+gap),mid=wrapDay(s.hk-20);bar(s.pk,mid,y,'#4f9a52');bar(mid,wrapDay(s.hk+10),y,'#e3b039')});
+ g.textAlign='center';g.fillStyle='#b9cdbb';g.font='400 24px Figtree,sans-serif';'JFMAMJJASOND'.split('').forEach((m,i)=>g.fillText(m,x0+(i+.5)*w/12,1290));
+ g.fillStyle='#fff';g.fillRect(X(c.day)-3,y0-10,6,rows*(h+gap)+8);g.beginPath();g.arc(X(c.day),y0-12,9,0,TAU);g.fill();g.textAlign='left';
+ let k=640;for(const[t,col]of[['growing','#4f9a52'],['harvest','#e3b039'],['birthday','#fff']]){g.fillStyle=col;g.fillRect(k,1316,18,18);g.fillStyle='#b9cdbb';g.font='400 22px Figtree,sans-serif';g.fillText(t,k+26,1332);k+=130}}
 // Harvest chart: one bar per year, the birth year in yellow, a dashed line at the average of the others
 function chart(g,h,fit){const n=Math.abs(h.pc),x0=476,x1=918,base=1272,top=1168,max=Math.max(h.avg,...h.bars.map(b=>b[1]||0)),Y=v=>base-(base-top)*v/max,step=(x1-x0)/h.bars.length;
  g.fillStyle='#fff';fit(n<3?'Average':`${n}% ${h.pc>0?'above':'below'}`,60,1192,380,72,'400 #px "Lilita One",Figtree,sans-serif');
@@ -194,6 +208,6 @@ function render(t,g=ctx){const night=phase==='night';t=((t%T)+T)%T;const u=t/T;g
   else{const p=(t-3.2)/2.1;x=hx-(hx+260)*p**1.5;y=hy-340*(1-(1-p)**2)+f*7;tilt=.2*Math.sin(p*Math.PI)}
   stork(g,x,y,f,t<2.95,tilt)}
  if(drops.length){const len=o.sky==='drizzle'?17:o.sky==='storm'?52:36,slant=o.sky==='storm'?.34:.16;g.strokeStyle=night?'rgba(190,210,245,.45)':'rgba(240,248,255,.6)';for(const w of[1.6,3]){g.lineWidth=w;g.beginPath();for(const[x,p,n,z]of drops)if((z>.75)===(w>2)){const y=470+((p+u*n)%1)*690,X=x-(y-470)*slant-60;g.moveTo(X,y);g.lineTo(X-len*z*slant,y+len*z)}g.stroke()}}
- if(!o.bare)g.drawImage(words,0,0)}
-return{W,H,T,top:()=>(grey?DULL:SKY)[phase][0],STILL:1.75,init(c){ctx=c.getContext('2d')},set(options){o=options;build()},retext(){text()},render,label:()=>[o.when,o.title,o.facts,o.rice,o.harvest?o.harvest.text:o.era].filter(Boolean).map(s=>s.replace(/\.$/,'')).join('. ')+(o.warm?`. ${o.warm.text}`:'')+'. A stork flies over the rice paddies and leaves a baby in a basket beside a nipa hut.'}};
+ if(!o.bare){g.drawImage(words,0,0);if(o.climate)gauges(g,o.climate,t)}}
+return{W,H,T,top:()=>(grey?DULL:SKY)[phase][0],STILL:1.75,init(c){ctx=c.getContext('2d')},set(options){o=options;build()},retext(){text()},render,label:()=>[o.when,o.title,o.facts,o.rice,o.harvest?.text].filter(Boolean).map(s=>s.replace(/\.$/,'')).join('. ')+(o.climate?`. ${o.climate.text}`:'')+'. A stork flies over the rice paddies and leaves a baby in a basket beside a nipa hut.'}};
 const Scene=makeScene();

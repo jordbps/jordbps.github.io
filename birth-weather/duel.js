@@ -9,7 +9,7 @@ function still(){let g;frame=document.createElement('canvas');frame.width=W;fram
  g.textAlign='center';g.fillStyle='#fff';fit(g,`${o.a.name} vs ${o.b.name}`,540,106,980,88,'400 #px '+L);
  [[o.a,0],[o.b,544]].forEach(([p,x])=>{g.fillStyle='rgba(12,28,48,.66)';g.fillRect(x,TOPY,536,88);g.fillStyle='#fff';fit(g,p.name,x+268,TOPY+38,500,34,'700 #px '+F);g.fillStyle='#d5e2ec';fit(g,p.line,x+268,TOPY+72,500,26,'400 #px '+F)});
  o.rounds.forEach((r,i)=>{const y=ROW+i*STEP;if(i){g.fillStyle='rgba(255,255,255,.12)';g.fillRect(60,y-32,960,2)}g.fillStyle='#d5e2ec';fit(g,r.label,540,y+26,400,31,'600 #px '+F)});
- g.fillStyle='#b9cdbb';g.font='400 22px '+F;g.fillText('Sources: Open-Meteo, PSA, World Bank, IRRI RiceAtlas',540,1332)}
+ g.fillStyle='#b9cdbb';g.font='400 22px '+F;g.fillText('Sources: Open-Meteo, PSA, CRU, IRRI RiceAtlas',540,1332)}
 function render(t,g=ctx){t=((t%T)+T)%T;
  for(const[s,x]of[[A,0],[B,544]]){s.render(t,og);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(off,46,455,536,BOTY-TOPY,x,TOPY,536,BOTY-TOPY)}
  g.drawImage(frame,0,0);g.textAlign='center';const out=clamp((T-t)/.3,0,1);

@@ -16,7 +16,7 @@ Live at https://jordbps.github.io/birth-weather/
 
 ## Sources
 - **Weather:** Open-Meteo.com archive (ERA5 and ERA5-Land), CC BY 4.0. Free for non-commercial use.
-- **Then and now:** World Bank Climate Change Knowledge Portal, ERA5 0.25-degree monthly temperature by region, 1950 to 2025. https://doi.org/10.57966/128g-6s70. Read live by the page; it isn't stored here.
+- **Birth year and now:** CRU TS 4.09 (University of East Anglia), yearly temperature and rain by region, 1901 to 2024, from the World Bank Climate Change Knowledge Portal. https://doi.org/10.57966/tw2k-9h36. Read live by the page; it isn't stored here.
 - **Towns:** GeoNames, CC BY 4.0, with some cities added by hand.
 - **Rice yields:** Philippine Statistics Authority, OpenSTAT: *Palay and Corn: Volume of Production* (0012E4EVCP0) and *Area Harvested* (0022E4EAHC0), 1987 to 2026. The latest figures may be preliminary.
 - **Rice calendar:** Laborte, A.G. et al. (2017). RiceAtlas, a spatial database of global rice calendars and production. *Scientific Data* 4:170074. https://doi.org/10.1038/sdata.2017.74. Data: https://doi.org/10.7910/DVN/JE6R2R
@@ -32,6 +32,7 @@ Yields have risen steadily, so comparing only with earlier years would make almo
 The card shows one bar per year, with the birth year in yellow and a dashed line at the average of the other years. Within 3% is called "average".
 Fewer than five years to compare: no verdict. Metro Manila uses the national figure.
 
-## Then and now
-The average temperature of the birth month across the region, for ten years around the birth (five before, the birth year and four after), against 2016 to 2025.
-Ten-year averages are used because single years swing with El Niño and La Niña. Births before 1950 or after 2011 don't get this.
+## Birth year and now
+Average temperature and total rain for the region in the birth year, against the 2015 to 2024 average.
+CRU is used rather than ERA5 because ERA5's rainfall for the Philippines jumps between the 1960s and 1970s (in Calabarzon, from about 1,640 to 2,370 mm a year), which looks like a change in observations rather than in climate.
+A single birth year can be unusual, for example in El Niño.

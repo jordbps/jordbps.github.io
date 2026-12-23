@@ -83,14 +83,14 @@ footer{background:var(--field);color:#fff;padding:26px 18px}footer div{max-width
 <p>Your birthday isn't stored. Your town and birth date are sent to Open-Meteo to look up the weather. Names stay on your device.</p>
 <details><summary>Sources and method</summary>
 <p><b>Weather:</b> <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), from ERA5 and ERA5-Land. Modelled for areas about 11 to 25 km wide, so a short local downpour may be missed.</p>
-<p><b>Then and now:</b> average temperature of the birth month across the region, for ten years around the birth and for 2016 to 2025. ERA5 data from the <a href="https://climateknowledgeportal.worldbank.org/">World Bank Climate Change Knowledge Portal</a>, from 1950.</p>
+<p><b>Birth year and now:</b> average temperature and total rain for the region in the birth year, against the 2015 to 2024 average. A single year can be unusually wet, dry, hot or cool, for example in El Niño. CRU TS 4.09 from the University of East Anglia, by way of the <a href="https://climateknowledgeportal.worldbank.org/">World Bank</a>.</p>
 <p><b>Harvest:</b> rice yields from the <a href="https://openstat.psa.gov.ph/">Philippine Statistics Authority</a>, from 1987. Each is compared with the same half-year in the five years before and after.</p>
 <p><b>Growth stage:</b> what is usual for the province and date, from <a href="https://doi.org/10.1038/sdata.2017.74">RiceAtlas</a> (Laborte and others, 2017), led by IRRI.</p>
 <p><b>Towns:</b> <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). <a href="https://github.com/jordbps/jordbps.github.io/tree/main/birth-weather">Data and method on GitHub</a>.</p>
 </details>
 </div></footer>
-<script src="scene.js?v=7"></script>
-<script src="duel.js?v=1"></script>
+<script src="scene.js?v=8"></script>
+<script src="duel.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$("card");
@@ -106,14 +106,6 @@ const RICE=[ // used only where RiceAtlas has no calendar, such as Batanes: what
  ['plant','It was peak planting time for the wet-season rice.'],['plant','It was peak planting time for the wet-season rice.'],
  ['grow','The wet-season rice was green and growing.'],['fill','The wet-season rice was filling out.'],['gold','Farmers were bringing in the wet-season harvest.'],
  ['plant','Planting was under way for the dry-season rice.'],['plant','The dry-season rice was going into the paddies.']];
-const ago=(y,b,name)=>y===b?`${name} came out the year I was born.`:`${name} was ${y-b} year${y-b>1?'s':''} old.`;
-function era(d){const y=+d.slice(0,4);
- if(y<1960)return `IRRI, the rice institute in Los Baños, was still ${1960-y} year${1960-y>1?'s':''} away.`;
- if(y===1960)return 'IRRI was founded in Los Baños the year I was born.';
- if(d<'1966-11-28')return "IRRI's “miracle rice”, IR8, hadn't been released yet.";
- if(y<1976)return ago(y,1966,"IRRI's “miracle rice”, IR8,");
- if(y<1985)return ago(y,1976,"IRRI's hit variety IR36");
- return ago(y,1985,"IRRI's famous IR64 rice");}
 function describe(x){ // x: rain mm, hours, cloud %, temp
  const r=x.rain/x.hours,day=x.hours===24;
  const k=day?(x.rain>=50?'storm':x.rain>=10?'rain':x.rain>=1?'drizzle':0):(r>=7.5?'storm':r>=1?'rain':r>=.1?'drizzle':0);
@@ -123,7 +115,7 @@ const partName=h=>h<5?'night':h<12?'morning':h<18?'afternoon':'evening';
 
 // ---------- picture (drawn by scene.js) ----------
 Scene.init(cv);Duel.init(cv);
-const example={seed:5,calendar:true,sky:'partly',hour:6,stage:'plant',when:'Example · 12 June, 6 am',title:'I was born on a partly cloudy morning in Los Baños',facts:'25°C at that hour',rice:'Rice in Laguna: usually just planted',era:"IRRI's famous IR64 rice came out the year I was born."};
+const example={seed:5,calendar:true,sky:'partly',hour:6,stage:'plant',when:'Example · 12 June, 6 am',title:'I was born on a partly cloudy morning in Los Baños',facts:'25°C at that hour',rice:'Rice in Laguna: usually just planted'};
 let show=Scene,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,clock=Scene.STILL,last=0,seen=true,busy=false;
 function draw(o,kind=Scene){show=kind;cv.parentNode.classList.toggle('duel',kind===Duel);show.set(o);clock=playing?0:show.STILL;show.render(clock);cv.setAttribute('aria-label',show.label())}
 function tick(now){requestAnimationFrame(tick);if(busy||!playing||!seen||now-last<30){if(!playing)last=now;return}clock=(clock+Math.min(.1,(now-last)/1000))%show.T;last=now;show.render(clock)}
@@ -164,17 +156,17 @@ function picker(k){const T=$('town'+k),U=$('places'+k),me={place:null};let opts=
 const pickers={'':picker(''),2:picker(2)};
 $('vs').onclick=()=>{versus=!versus;$('second').hidden=!versus;document.querySelectorAll('.nm').forEach(e=>e.hidden=!versus);$('vs').textContent=versus?'Just one person':'Compare with a friend or family';$('vs').setAttribute('aria-expanded',versus);$('go').textContent=versus?'See who wins':'Show my birth weather';if(versus)$('name').focus()};
 
-// ---------- then and now ----------
-// Monthly temperature by region since 1950 (ERA5), from the World Bank. Ten years around the birth against the latest ten.
+// ---------- birth year and now ----------
+// Yearly temperature and rain by region since 1901 (CRU TS 4.09, from weather stations and rain gauges), read from the World Bank.
 const REGION={1:'Basilan,Lanao del Sur,Maguindanao,Sulu,Tawi-Tawi',2:'Abra,Apayao,Benguet,Ifugao,Kalinga,Mountain Province',3:'Metro Manila',4:'Aklan,Antique,Capiz,Guimaras,Iloilo,Negros Occidental',5:'Bohol,Cebu,Negros Oriental,Siquijor',6:'Ilocos Norte,Ilocos Sur,La Union,Pangasinan',7:'Bukidnon,Camiguin,Lanao del Norte,Misamis Occidental,Misamis Oriental',8:'Davao Occidental,Davao Oriental,Davao de Oro,Davao del Norte,Davao del Sur',9:'Cotabato,Sarangani,South Cotabato,Sultan Kudarat',10:'Agusan del Norte,Agusan del Sur,Dinagat Islands,Surigao del Norte,Surigao del Sur',11:'Batanes,Cagayan,Isabela,Nueva Vizcaya,Quirino',12:'Aurora,Bataan,Bulacan,Nueva Ecija,Pampanga,Tarlac,Zambales',13:'Batangas,Cavite,Laguna,Quezon,Rizal',14:'Marinduque,Occidental Mindoro,Oriental Mindoro,Palawan,Romblon',15:'Albay,Camarines Norte,Camarines Sur,Catanduanes,Masbate,Sorsogon',16:'Biliran,Eastern Samar,Leyte,Northern Samar,Samar,Southern Leyte',17:'Zamboanga Sibugay,Zamboanga del Norte,Zamboanga del Sur'};
 const REGNAME=['','Bangsamoro','the Cordilleras','Metro Manila','Western Visayas','Central Visayas','Ilocos Region','Northern Mindanao','Davao Region','Soccsksargen','Caraga','Cagayan Valley','Central Luzon','Calabarzon','Mimaropa','Bicol','Eastern Visayas','Zamboanga Peninsula'];
-const heat={};async function warming(p,d){const id=Object.keys(REGION).find(k=>REGION[k].split(',').includes(p.prov)),y=+d.slice(0,4),m=d.slice(5,7);if(!id||y<1950||y>2011)return null;
- heat[id]??=(async()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const r=await fetch(`https://cckpapi.worldbank.org/cckp/v1/era5-x0.25_timeseries_tas_timeseries_monthly_1950-2025_mean_historical_era5_x0.25_mean/PHL.196${id}?_format=json`,{signal:c.signal});return(await r.json()).data['PHL.196'+id]}finally{clearTimeout(t)}})().catch(()=>{heat[id]=null;return null});
- const D=await heat[id];if(!D)return null;const mean=a=>{let s=0;for(let k=a;k<a+10;k++){const v=D[k+'-'+m];if(typeof v!=='number')return null;s+=v}return s/10};
- const a=Math.max(1950,y-5),r1=v=>v==null?null:Math.round(v*10)/10,then=r1(mean(a)),now=r1(mean(2016));if(then==null||now==null)return null; // rounded first, so the sum on the card adds up
- const month=new Date(2001,m-1,1).toLocaleDateString('en-GB',{month:'long'}),diff=Math.round((now-then)*10)/10,where=REGNAME[id];
- return{a:`${a}–${String(a+9).slice(2)}`,b:'2016–25',then,now,diff,month,text:`${month} in ${where} is now ${Math.abs(diff).toFixed(1)}°C ${diff<0?'cooler':'warmer'} than around when I was born`,
-  note:`Average ${month} temperature across ${where}: ${then.toFixed(1)}°C in ${a} to ${a+9}, ${now.toFixed(1)}°C in 2016 to 2025.`}}
+const years={};async function climate(p,d){const id=Object.keys(REGION).find(k=>REGION[k].split(',').includes(p.prov)),y=+d.slice(0,4);if(!id||y>2024)return null;
+ const G='PHL.196'+id;years[id]??=(async()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const r=await fetch(`https://cckpapi.worldbank.org/cckp/v1/cru-x0.5_timeseries_tas,pr_timeseries_annual_1901-2024_mean_historical_cru_ts4.09_mean/${G}?_format=json`,{signal:c.signal}),D=(await r.json()).data;return{t:D.tas[G],r:D.pr[G]}}finally{clearTimeout(t)}})().catch(()=>{years[id]=null;return null});
+ const D=await years[id];if(!D)return null;const at=(s,Y)=>s[Y+'-07'],mean=s=>{let a=0;for(let Y=2015;Y<=2024;Y++)a+=at(s,Y);return a/10},one=v=>Math.round(v*10)/10,ten=v=>Math.round(v/10)*10;
+ const t0=one(at(D.t,y)),t1=one(mean(D.t)),r0=ten(at(D.r,y)),r1=ten(mean(D.r));if(![t0,t1,r0,r1].every(Number.isFinite)||!r0)return null;
+ const diff=one(t1-t0),place=REGNAME[id].replace(/^the /,''),pc=Math.round((r1/r0-1)*100);
+ return{year:y,place,t0,t1,r0,r1,diff,text:`${place} is now ${Math.abs(diff).toFixed(1)}°C ${diff<0?'cooler':'warmer'} and ${Math.abs(pc)}% ${pc<0?'drier':'wetter'} than in ${y}`,
+  note:`${place} in ${y}: ${t0.toFixed(1)}°C on average and ${r0.toLocaleString('en-US')} mm of rain. “Now” is the 2015 to 2024 average: ${t1.toFixed(1)}°C and ${r1.toLocaleString('en-US')} mm.`}}
 
 // ---------- growth stage ----------
 // Usual planting and harvest dates by province, from IRRI's RiceAtlas (data/ricecalendar.json).
@@ -187,8 +179,9 @@ async function growth(p,d){const D=await loadCalendar();if(!D)return null;
  const city={'Zamboanga City':1,'General Santos':'General Santos City','Davao':'Davao City','Davao City':1}[p.name],place=[city===1?p.name:city,p.prov,D.neighbour[p.prov]].find(k=>k&&D.places[k]);if(!place)return null;
  const S=D.places[place].map(([name,ps,pk,hk,he])=>({name,pk,hk,L:since(hk,pk),age:since(day,pk),before:since(pk,day),early:since(pk,ps),late:since(he,hk)}));
  let s,r;if(s=S.find(s=>s.age<=s.L))r=stageOf(s.age,s.L);else if(s=S.find(s=>s.age-s.L<=Math.min(20,s.late)))r=['gold','usually being harvested'];else if(s=S.find(s=>s.before<=s.early))r=['plant','usually being planted'];else if(s=S.find(s=>s.age-s.L<=s.late))r=['gold','usually still being harvested'];
- return r?{done:s.age<=s.L?s.age/s.L:r[0]==='gold'?1:0,stage:r[0],text:`Rice in ${place}: ${r[1]}`,note:`In ${place}, ${s.name} planting usually peaks around ${dayName(s.pk)} and harvest around ${dayName(s.hk)}.`}
-  :{done:0,stage:'rest',text:`Rice in ${place}: usually resting between crops`,note:''}}
+ const cal={day,seasons:S.map(({name,pk,hk})=>({name,pk,hk}))};
+ return r?{cal,done:s.age<=s.L?s.age/s.L:r[0]==='gold'?1:0,stage:r[0],text:`Rice in ${place}: ${r[1]}`,note:`In ${place}, ${s.name} planting usually peaks around ${dayName(s.pk)} and harvest around ${dayName(s.hk)}.`}
+  :{cal,done:0,stage:'rest',text:`Rice in ${place}: usually resting between crops`,note:''}}
 
 // ---------- harvest ----------
 // Yields by province and half-year, from data/yield.json. See README.md for how a harvest is judged.
@@ -215,7 +208,7 @@ function read(k){const p=pickers[k].place,d=$('date'+k).value,part=$('part'+k).v
 async function lookup({p,d,part,exact,t}){let from,to;
  if(exact){const [h,m]=t.split(':').map(Number);from=to=Math.min(23,h+(m>=30?1:0))}else [from,to]=part.split('-').map(Number);
  const weather=get(`https://archive-api.open-meteo.com/v1/archive?latitude=${p.latitude}&longitude=${p.longitude}&start_date=${d}&end_date=${d}&hourly=temperature_2m,precipitation,cloud_cover&timezone=Asia%2FManila`);
- const [j,crop,grow,warm]=await Promise.all([weather,harvest(p,d),growth(p,d),warming(p,d)]);
+ const [j,crop,grow,warm]=await Promise.all([weather,harvest(p,d),growth(p,d),climate(p,d)]);
  const ix=j.hourly.time.map((t,i)=>[+t.slice(11,13),i]).filter(([h])=>h>=from&&h<=to).map(v=>v[1]);
  const vals=k=>ix.map(i=>j.hourly[k][i]).filter(v=>v!=null),sum=a=>a.reduce((x,y)=>x+y,0);
  const T=vals('temperature_2m'),P=vals('precipitation'),C=vals('cloud_cover');
@@ -227,7 +220,7 @@ async function lookup({p,d,part,exact,t}){let from,to;
  const tm=exact?new Date(2000,0,1,...t.split(':')).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
  return{line:day.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+', '+p.name,place:full(p),
   card:{seed:Y*372+M*31+D,sky,hour,stage:grow?.stage||RICE[M-1][0],when:nice+(tm?', '+tm:''),title:`I was born on a ${word} ${noun} in ${p.name}`,
-   facts:`${lo===hi?lo+'°C':lo+' to '+hi+'°C'}, ${mm}${exact?' that hour':''}`,rice:grow?.text||RICE[M-1][1],harvest:crop?.text?crop:null,warm,calendar:!!grow,era:era(d)},
+   facts:`${lo===hi?lo+'°C':lo+' to '+hi+'°C'}, ${mm}${exact?' that hour':''}`,rice:grow?.text||RICE[M-1][1],harvest:crop?.text?crop:null,climate:warm,riceYear:grow?.cal,calendar:!!grow},
   notes:[warm?.note,grow?.note,crop?.note].filter(Boolean).join(' '),
   score:{temp:sum(T)/T.length,rain:sum(j.hourly.precipitation.filter(v=>v!=null)),crop:grow?grow.done:null,harvest:crop?.text?crop.pc:null,warm:warm?warm.diff:null}}}
 // Five rounds. A round with missing figures, or the same figure for both, goes to nobody.
@@ -239,8 +232,8 @@ $('form').onsubmit=async e=>{e.preventDefault();const link=location.origin+locat
  try{const one=read(''),two=versus?read(2):null;$('go').disabled=true;$('msg').textContent='Looking back in time…';
   if(two){const [a,b]=await Promise.all([lookup(one),lookup(two)]);a.name=$('name').value.trim()||'Me';b.name=$('name2').value.trim()||'You';const c=contest(a,b);
    draw(c,Duel);caption=`${a.name} vs ${b.name}: whose birthday wins? ${c.result} Try it with your family: ${link}`;$('cap').textContent=`${a.name} vs ${b.name}.`;
-   $('note').textContent='Five rounds, one point each. Rice closer to harvest: how far the crop usually is from planting to harvest. Better rice harvest: against the average for nearby years. Home warmed more: births from 1950 to 2011 only. '+`${a.name}: ${a.notes} ${b.name}: ${b.notes}`}
-  else{const a=await lookup(one),o=a.card;draw(o);caption=`${o.title}! ${o.facts}.${o.warm?' '+o.warm.text+'.':''}${o.harvest?' '+o.harvest.text+'.':''} ${o.era} What was the weather when you were born? ${link}`;$('cap').textContent=a.place+'.';$('note').textContent=a.notes}
+   $('note').textContent='Five rounds, one point each. Rice closer to harvest: how far the crop usually is from planting to harvest. Better rice harvest: against the average for nearby years. Home warmed more: from the birth year to the 2015 to 2024 average. '+`${a.name}: ${a.notes} ${b.name}: ${b.notes}`}
+  else{const a=await lookup(one),o=a.card;draw(o);caption=`${o.title}! ${o.facts}.${o.climate?' '+o.climate.text+'.':''}${o.harvest?' '+o.harvest.text+'.':''} What was the weather when you were born? ${link}`;$('cap').textContent=a.place+'.';$('note').textContent=a.notes}
   $('more').hidden=!$('note').textContent;ready();$('acts').hidden=false;$('msg').textContent='';
   if(innerWidth<=720)cv.scrollIntoView({block:'start'});
  }catch(err){$('msg').textContent=err.ask?err.message:err.message==='no data'?'There is no weather record for that date. Try another.':err instanceof TypeError?(self!==top||location.protocol!=='https:'?"This preview can't reach the weather service. Open the page in Chrome, Edge or Safari instead.":"Couldn't reach the weather service. Check your internet, or turn off any ad blocker for this page."):'The weather service answered with an error: '+err.message+'. Try again in a minute.'}
