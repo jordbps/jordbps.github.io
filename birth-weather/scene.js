@@ -121,20 +121,23 @@ function text(){let g;[words,g]=mk(W,H);
  g.fillStyle='#ffd23f';fit(o.rice,60,1106,960,38,'700 #px Figtree,sans-serif');
  if(o.harvest)chart(g,o.harvest,fit);else if(o.riceYear)riceYear(g,o.riceYear);
  g.fillStyle='#b9cdbb';g.font='400 22px Figtree,sans-serif';g.fillText('Sources: Open-Meteo'+(o.climate?', CRU':'')+(o.harvest?', PSA':'')+(o.calendar?', IRRI RiceAtlas':''),60,1332)}
-// Thermometer and rain gauge: the birth year (white mark) against now (the fill, drawn moving in gauges())
+// Thermometer and rain gauge: the birth year (white mark) against this year (the fill, drawn moving in gauges())
 const TH={lo:c=>Math.min(c.t0,c.t1)-.7,hi:c=>Math.max(c.t0,c.t1)+.4},frac=(c,v)=>(v-TH.lo(c))/(TH.hi(c)-TH.lo(c)),wet1=c=>Math.max(c.r0,c.r1)*1.15;
-function gaugeBox(g,c,x,y){c.x=x;c.y=y;const small='400 23px Figtree,sans-serif',row='600 26px Figtree,sans-serif',put=(t,X,Y,f,col)=>{g.font=f;g.fillStyle=col;g.fillText(t,X,Y)};
- g.fillStyle='rgba(12,28,48,.66)';g.beginPath();g.roundRect(x,y,650,196,18);g.fill();put(`${c.place}, whole year`,x+24,y+34,small,'#d5e2ec');
+function gaugeBox(g,c,x,y){c.x=x;c.y=y;const small='600 25px Figtree,sans-serif';
+ g.fillStyle='rgba(12,28,48,.66)';g.beginPath();g.roundRect(x,y,700,196,18);g.fill();g.font='400 22px Figtree,sans-serif';g.fillStyle='#d5e2ec';g.fillText(`${c.place}, whole year`,x+24,y+33);
  g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.roundRect(x+32,y+50,22,116,11);g.fill();g.beginPath();g.arc(x+43,y+164,19,0,TAU);g.fill();
- g.beginPath();g.roundRect(x+346,y+52,48,128,[4,4,10,10]);g.fill();
- const d=Math.round((c.t1-c.t0)*10)/10,q=Math.round((c.r1/c.r0-1)*100),sg=v=>v<0?'−':'+',big='400 44px "Lilita One",Figtree,sans-serif';
- const col=(X,delta,a,b,tint)=>{put(delta,X,y+88,big,'#ffd23f');g.fillStyle='#fff';g.fillRect(X,y+118,18,4);put(a,X+28,y+128,row,'#fff');g.fillStyle=tint;g.beginPath();g.arc(X+9,y+155,9,0,TAU);g.fill();put(b,X+28,y+164,row,'#fff')};
- col(x+86,sg(d)+Math.abs(d).toFixed(1)+'°C',`${c.year}: ${c.t0.toFixed(1)}°`,`now: ${c.t1.toFixed(1)}°`,'#ff5a4e');
- col(x+416,sg(q)+Math.abs(q)+'% rain',`${c.year}: ${c.r0.toLocaleString('en-US')} mm`,`now: ${c.r1.toLocaleString('en-US')} mm`,'#5cc3ff')}
+ g.beginPath();g.roundRect(x+370,y+52,48,128,[4,4,10,10]);g.fill();
+ const d=Math.round((c.t1-c.t0)*10)/10,q=Math.round((c.r0/c.r1-1)*100);
+ const fit=(t,X,Y,w,px)=>{do g.font=`400 ${px--}px "Lilita One",Figtree,sans-serif`;while(g.measureText(t).width>w);g.fillText(t,X,Y)};
+ // each line starts with its key: a white mark for the birth year, a dot for this year
+ const line=(X,Y,t,now)=>{g.fillStyle=now||'#fff';if(now){g.beginPath();g.arc(X+8,Y-8,8,0,TAU);g.fill()}else g.fillRect(X,Y-10,16,4);g.font=small;g.fillStyle='#fff';g.fillText(t,X+26,Y)};
+ line(x+80,y+76,`${c.now} is`,'#ff5a4e');line(x+80,y+160,d?'than when I was born':'as when I was born');
+ line(x+440,y+76,`${c.year} had`);line(x+440,y+160,(q?'than ':'as ')+c.now,'#5cc3ff');g.fillStyle='#ffd23f';
+ fit(d?`${Math.abs(d).toFixed(1)}°C ${d<0?'cooler':'warmer'}`:'just as warm',x+80,y+122,272,44);fit(q?`${Math.abs(q)}% ${q<0?'less':'more'} rain`:'as much rain',x+440,y+122,240,44)}
 function gauges(g,c,t){const {x,y}=c,p=ease(clamp((t-.4)/1.1,0,1))*clamp((T-t)/.3,0,1),mix=(a,b)=>a+(b-a)*p;
  const bot=y+158,tall=100,ty=v=>bot-frac(c,v)*tall;g.fillStyle='#ff5a4e';g.beginPath();g.arc(x+43,y+164,14,0,TAU);g.fill();const l=ty(mix(c.t0,c.t1));g.beginPath();g.roundRect(x+37,l,12,y+160-l,6);g.fill();
- const ry=v=>y+176-v/wet1(c)*120,w=ry(mix(c.r0,c.r1));g.fillStyle='#5cc3ff';g.beginPath();g.moveTo(x+350,w);for(let k=0;k<=40;k+=4)g.lineTo(x+350+k,w+Math.sin(k*.32+t/T*TAU*4)*2);g.lineTo(x+390,y+168);g.quadraticCurveTo(x+390,y+176,x+382,y+176);g.lineTo(x+358,y+176);g.quadraticCurveTo(x+350,y+176,x+350,y+168);g.fill();
- g.fillStyle='#fff';g.fillRect(x+28,ty(c.t0)-2,30,4);g.fillRect(x+340,ry(c.r0)-2,60,4)}
+ const ry=v=>y+176-v/wet1(c)*120,w=ry(mix(c.r0,c.r1));g.fillStyle='#5cc3ff';g.beginPath();g.moveTo(x+374,w);for(let k=0;k<=40;k+=4)g.lineTo(x+374+k,w+Math.sin(k*.32+t/T*TAU*4)*2);g.lineTo(x+414,y+168);g.quadraticCurveTo(x+414,y+176,x+406,y+176);g.lineTo(x+382,y+176);g.quadraticCurveTo(x+374,y+176,x+374,y+168);g.fill();
+ g.fillStyle='#fff';g.fillRect(x+28,ty(c.t0)-2,30,4);g.fillRect(x+364,ry(c.r0)-2,60,4)}
 // Rice calendar, for births without harvest records: when each crop grows and is harvested, with the birthday marked
 function riceYear(g,c){const x0=60,w=960,X=d=>x0+(d-1)/365*w,rows=c.seasons.length,h=rows>2?30:38,gap=rows>2?8:12,y0=1146;
  const bar=(a,b,y,col)=>{g.fillStyle=col;const part=(p,q)=>{g.beginPath();g.roundRect(X(p),y,X(q)-X(p),h,6);g.fill()};if(b>=a)part(a,b);else{part(a,366);part(1,b)}},wrapDay=d=>((d-1)%365+365)%365+1;

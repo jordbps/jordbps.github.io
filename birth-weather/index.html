@@ -83,13 +83,13 @@ footer{background:var(--field);color:#fff;padding:26px 18px}footer div{max-width
 <p>Your birthday isn't stored. Your town and birth date are sent to Open-Meteo to look up the weather. Names stay on your device.</p>
 <details><summary>Sources and method</summary>
 <p><b>Weather:</b> <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), from ERA5 and ERA5-Land. Modelled for areas about 11 to 25 km wide, so a short local downpour may be missed.</p>
-<p><b>Birth year and now:</b> average temperature and total rain for the region in the birth year, against the 2015 to 2024 average. A single year can be unusually wet, dry, hot or cool, for example in El Niño. CRU TS 4.09 from the University of East Anglia, by way of the <a href="https://climateknowledgeportal.worldbank.org/">World Bank</a>.</p>
+<p><b>Birth year and now:</b> average temperature and total rain for the region in the birth year, against 2026. The 2026 figures are estimates from ERA5 data to 16 December, adjusted to match CRU. A single year can be unusually wet, dry, hot or cool, for example in El Niño. CRU TS 4.09 from the University of East Anglia, by way of the <a href="https://climateknowledgeportal.worldbank.org/">World Bank</a>.</p>
 <p><b>Harvest:</b> rice yields from the <a href="https://openstat.psa.gov.ph/">Philippine Statistics Authority</a>, from 1987. Each is compared with the same half-year in the five years before and after.</p>
 <p><b>Growth stage:</b> what is usual for the province and date, from <a href="https://doi.org/10.1038/sdata.2017.74">RiceAtlas</a> (Laborte and others, 2017), led by IRRI.</p>
 <p><b>Towns:</b> <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). <a href="https://github.com/jordbps/jordbps.github.io/tree/main/birth-weather">Data and method on GitHub</a>.</p>
 </details>
 </div></footer>
-<script src="scene.js?v=9"></script>
+<script src="scene.js?v=10"></script>
 <script src="duel.js?v=2"></script>
 <script>
 {
@@ -160,13 +160,15 @@ $('vs').onclick=()=>{versus=!versus;$('second').hidden=!versus;document.querySel
 // Yearly temperature and rain by region since 1901 (CRU TS 4.09, from weather stations and rain gauges), read from the World Bank.
 const REGION={1:'Basilan,Lanao del Sur,Maguindanao,Sulu,Tawi-Tawi',2:'Abra,Apayao,Benguet,Ifugao,Kalinga,Mountain Province',3:'Metro Manila',4:'Aklan,Antique,Capiz,Guimaras,Iloilo,Negros Occidental',5:'Bohol,Cebu,Negros Oriental,Siquijor',6:'Ilocos Norte,Ilocos Sur,La Union,Pangasinan',7:'Bukidnon,Camiguin,Lanao del Norte,Misamis Occidental,Misamis Oriental',8:'Davao Occidental,Davao Oriental,Davao de Oro,Davao del Norte,Davao del Sur',9:'Cotabato,Sarangani,South Cotabato,Sultan Kudarat',10:'Agusan del Norte,Agusan del Sur,Dinagat Islands,Surigao del Norte,Surigao del Sur',11:'Batanes,Cagayan,Isabela,Nueva Vizcaya,Quirino',12:'Aurora,Bataan,Bulacan,Nueva Ecija,Pampanga,Tarlac,Zambales',13:'Batangas,Cavite,Laguna,Quezon,Rizal',14:'Marinduque,Occidental Mindoro,Oriental Mindoro,Palawan,Romblon',15:'Albay,Camarines Norte,Camarines Sur,Catanduanes,Masbate,Sorsogon',16:'Biliran,Eastern Samar,Leyte,Northern Samar,Samar,Southern Leyte',17:'Zamboanga Sibugay,Zamboanga del Norte,Zamboanga del Sur'};
 const REGNAME=['','Bangsamoro','the Cordilleras','Metro Manila','Western Visayas','Central Visayas','Ilocos Region','Northern Mindanao','Davao Region','Soccsksargen','Caraga','Cagayan Valley','Central Luzon','Calabarzon','Mimaropa','Bicol','Eastern Visayas','Zamboanga Peninsula'];
+// This year by region: average temperature and rain, worked out in data/this-year.json. Update both together.
+const NOW={year:2026,to:'16 December 2026',regions:{1:[26.5,1613],2:[24.71,2260],3:[27.01,2433],4:[27.73,2393],5:[27.67,2078],6:[26.59,2534],7:[25.46,2436],8:[26.53,2046],9:[26.5,1563],10:[27.05,3454],11:[26.57,2077],12:[26.92,2446],13:[27.41,2179],14:[27.18,1423],15:[28,2310],16:[27.72,2936],17:[27.68,2236]}};
 const years={};async function climate(p,d){const id=Object.keys(REGION).find(k=>REGION[k].split(',').includes(p.prov)),y=+d.slice(0,4);if(!id||y>2024)return null;
  const G='PHL.196'+id;years[id]??=(async()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const r=await fetch(`https://cckpapi.worldbank.org/cckp/v1/cru-x0.5_timeseries_tas,pr_timeseries_annual_1901-2024_mean_historical_cru_ts4.09_mean/${G}?_format=json`,{signal:c.signal}),D=(await r.json()).data;return{t:D.tas[G],r:D.pr[G]}}finally{clearTimeout(t)}})().catch(()=>{years[id]=null;return null});
- const D=await years[id];if(!D)return null;const at=(s,Y)=>s[Y+'-07'],mean=s=>{let a=0;for(let Y=2015;Y<=2024;Y++)a+=at(s,Y);return a/10},one=v=>Math.round(v*10)/10,ten=v=>Math.round(v/10)*10;
- const t0=one(at(D.t,y)),t1=one(mean(D.t)),r0=ten(at(D.r,y)),r1=ten(mean(D.r));if(![t0,t1,r0,r1].every(Number.isFinite)||!r0)return null;
- const diff=one(t1-t0),place=REGNAME[id].replace(/^the /,''),pc=Math.round((r1/r0-1)*100);
- return{year:y,place,t0,t1,r0,r1,diff,text:`Compared with ${y}, ${place} is now ${diff?Math.abs(diff).toFixed(1)+'°C '+(diff<0?'cooler':'warmer'):'just as warm'} and ${pc?Math.abs(pc)+'% '+(pc<0?'drier':'wetter'):'just as wet'}`,
-  note:`${place} in ${y}: ${t0.toFixed(1)}°C on average and ${r0.toLocaleString('en-US')} mm of rain. “Now” is the 2015 to 2024 average: ${t1.toFixed(1)}°C and ${r1.toLocaleString('en-US')} mm.`}}
+ const D=await years[id];if(!D)return null;const at=(s,Y)=>s[Y+'-07'],one=v=>Math.round(v*10)/10,ten=v=>Math.round(v/10)*10;
+ const t0=one(at(D.t,y)),t1=one(NOW.regions[id][0]),r0=ten(at(D.r,y)),r1=ten(NOW.regions[id][1]);if(![t0,t1,r0,r1].every(Number.isFinite)||!r0)return null;
+ const diff=one(t1-t0),place=REGNAME[id].replace(/^the /,''),pc=Math.round((r0/r1-1)*100);
+ return{year:y,now:NOW.year,place,t0,t1,r0,r1,diff,text:`In ${place}, ${NOW.year} is ${diff?Math.abs(diff).toFixed(1)+'°C '+(diff<0?'cooler':'warmer')+' than':'just as warm as'} when I was born, and ${y} had ${pc?Math.abs(pc)+'% '+(pc<0?'less':'more')+' rain than':'as much rain as'} ${NOW.year}`,
+  note:`${place}: ${t0.toFixed(1)}°C on average and ${r0.toLocaleString('en-US')} mm of rain in ${y}, and about ${t1.toFixed(1)}°C and ${r1.toLocaleString('en-US')} mm in ${NOW.year} (an estimate from data to ${NOW.to}).`}}
 
 // ---------- growth stage ----------
 // Usual planting and harvest dates by province, from IRRI's RiceAtlas (data/ricecalendar.json).
@@ -232,7 +234,7 @@ $('form').onsubmit=async e=>{e.preventDefault();const link=location.origin+locat
  try{const one=read(''),two=versus?read(2):null;$('go').disabled=true;$('msg').textContent='Looking back in time…';
   if(two){const [a,b]=await Promise.all([lookup(one),lookup(two)]);a.name=$('name').value.trim()||'Me';b.name=$('name2').value.trim()||'You';const c=contest(a,b);
    draw(c,Duel);caption=`${a.name} vs ${b.name}: whose birthday wins? ${c.result} Try it with your family: ${link}`;$('cap').textContent=`${a.name} vs ${b.name}.`;
-   $('note').textContent='Five rounds, one point each. Rice closer to harvest: how far the crop usually is from planting to harvest. Better rice harvest: against the average for nearby years. Home warmed more: from the birth year to the 2015 to 2024 average. '+`${a.name}: ${a.notes} ${b.name}: ${b.notes}`}
+   $('note').textContent='Five rounds, one point each. Rice closer to harvest: how far the crop usually is from planting to harvest. Better rice harvest: against the average for nearby years. Home warmed more: from the birth year to 2026. '+`${a.name}: ${a.notes} ${b.name}: ${b.notes}`}
   else{const a=await lookup(one),o=a.card;draw(o);caption=`${o.title}! ${o.facts}.${o.climate?' '+o.climate.text+'.':''}${o.harvest?' '+o.harvest.text+'.':''} What was the weather when you were born? ${link}`;$('cap').textContent=a.place+'.';$('note').textContent=a.notes}
   $('more').hidden=!$('note').textContent;ready();$('acts').hidden=false;$('msg').textContent='';
   if(innerWidth<=720)cv.scrollIntoView({block:'start'});

@@ -1,0 +1,78 @@
+{
+ "year": 2026,
+ "data_to": "2026-12-16",
+ "units": [
+  "degrees C, average",
+  "mm, total"
+ ],
+ "regions": {
+  "Bangsamoro": [
+   26.5,
+   1613
+  ],
+  "Cordilleras": [
+   24.71,
+   2260
+  ],
+  "Metro Manila": [
+   27.01,
+   2433
+  ],
+  "Western Visayas": [
+   27.73,
+   2393
+  ],
+  "Central Visayas": [
+   27.67,
+   2078
+  ],
+  "Ilocos Region": [
+   26.59,
+   2534
+  ],
+  "Northern Mindanao": [
+   25.46,
+   2436
+  ],
+  "Davao Region": [
+   26.53,
+   2046
+  ],
+  "Soccsksargen": [
+   26.5,
+   1563
+  ],
+  "Caraga": [
+   27.05,
+   3454
+  ],
+  "Cagayan Valley": [
+   26.57,
+   2077
+  ],
+  "Central Luzon": [
+   26.92,
+   2446
+  ],
+  "Calabarzon": [
+   27.41,
+   2179
+  ],
+  "Mimaropa": [
+   27.18,
+   1423
+  ],
+  "Bicol": [
+   28,
+   2310
+  ],
+  "Eastern Visayas": [
+   27.72,
+   2936
+  ],
+  "Zamboanga Peninsula": [
+   27.68,
+   2236
+  ]
+ }
+}
