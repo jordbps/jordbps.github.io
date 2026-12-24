@@ -120,7 +120,7 @@ function text(){let g;[words,g]=mk(W,H);
  g.shadowBlur=0;g.shadowColor='transparent';g.fillStyle='#17301c';g.fillRect(0,FLOOR,W,H-FLOOR);const fit=(t,x,y,w,px,face)=>{do g.font=face.replace('#',px--);while(g.measureText(t).width>w&&px>18);g.fillText(t,x,y)};
  g.fillStyle='#ffd23f';fit(o.rice,60,1106,960,38,'700 #px Figtree,sans-serif');
  if(o.harvest)chart(g,o.harvest,fit);else if(o.riceYear)riceYear(g,o.riceYear);
- g.fillStyle='#b9cdbb';g.font='400 22px Figtree,sans-serif';g.fillText('Sources: Open-Meteo'+(o.climate?', CRU':'')+(o.harvest?', PSA':'')+(o.calendar?', IRRI RiceAtlas':''),60,1332)}
+ g.fillStyle='#b9cdbb';g.font='400 22px Figtree,sans-serif';g.fillText('Sources: Open-Meteo'+(o.climate?', CRU':'')+(o.harvest?', PSA':'')+(o.calendar?', RiceAtlas':''),60,1332)}
 // Thermometer and rain gauge: the birth year (white mark) against this year (the fill, drawn moving in gauges())
 const TH={lo:c=>Math.min(c.t0,c.t1)-.7,hi:c=>Math.max(c.t0,c.t1)+.4},frac=(c,v)=>(v-TH.lo(c))/(TH.hi(c)-TH.lo(c)),wet1=c=>Math.max(c.r0,c.r1)*1.15;
 function gaugeBox(g,c,x,y){c.x=x;c.y=y;const small='600 25px Figtree,sans-serif';
@@ -131,7 +131,7 @@ function gaugeBox(g,c,x,y){c.x=x;c.y=y;const small='600 25px Figtree,sans-serif'
  const fit=(t,X,Y,w,px)=>{do g.font=`400 ${px--}px "Lilita One",Figtree,sans-serif`;while(g.measureText(t).width>w);g.fillText(t,X,Y)};
  // each line starts with its key: a white mark for the birth year, a dot for this year
  const line=(X,Y,t,now)=>{g.fillStyle=now||'#fff';if(now){g.beginPath();g.arc(X+8,Y-8,8,0,TAU);g.fill()}else g.fillRect(X,Y-10,16,4);g.font=small;g.fillStyle='#fff';g.fillText(t,X+26,Y)};
- line(x+80,y+76,`${c.now} is`,'#ff5a4e');line(x+80,y+160,d?'than when I was born':'as when I was born');
+ line(x+80,y+76,`${c.now} ${c.past?'was':'is'}`,'#ff5a4e');line(x+80,y+160,d?'than when I was born':'as when I was born');
  line(x+440,y+76,`${c.year} had`);line(x+440,y+160,(q?'than ':'as ')+c.now,'#5cc3ff');g.fillStyle='#ffd23f';
  fit(d?`${Math.abs(d).toFixed(1)}°C ${d<0?'cooler':'warmer'}`:'just as warm',x+80,y+122,272,44);fit(q?`${Math.abs(q)}% ${q<0?'less':'more'} rain`:'as much rain',x+440,y+122,240,44)}
 function gauges(g,c,t){const {x,y}=c,p=ease(clamp((t-.4)/1.1,0,1))*clamp((T-t)/.3,0,1),mix=(a,b)=>a+(b-a)*p;

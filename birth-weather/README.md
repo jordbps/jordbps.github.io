@@ -3,12 +3,15 @@
 A page that shows the weather where and when someone was born in the Philippines, and how the rice harvest was doing.
 Live at https://jordbps.github.io/birth-weather/
 
+An independent, non-commercial project. It isn't an official product of any organisation.
+
 | File | What it is |
 |---|---|
 | `index.html` | The page, the town list and the weather lookup |
 | `scene.js` | Draws the animated card |
 | `duel.js` | Draws the two-person contest |
 | `gifenc.esm.js`, `mp4-muxer.mjs` | Make the GIF and the video (MIT licence) |
+| `preview.jpg` | Picture shown when the link is shared |
 | `data/psa-palay-*.csv` | Original tables from PSA, downloaded 22 December 2026 |
 | `data/yield.json` | Yield by province and half-year, made by `data/build_yield.py` |
 | `data/this-year.json` | Estimated 2026 temperature and rain by region |
